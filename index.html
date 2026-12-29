@@ -118,6 +118,12 @@
       background: rgba(20, 184, 166, 0.22);
       box-shadow: 0 0 16px rgba(45, 212, 191, 0.35);
     }
+    .opt-btn { transition: all 0.18s ease; }
+    .opt-btn.active {
+      border-color: #38bdf8;
+      background: rgba(14, 165, 233, 0.24);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.32);
+    }
     .btn-launch {
       background: linear-gradient(135deg, #0ea5e9 0%, #14b8a6 50%, #f97316 100%);
       background-size: 200% 200%;
@@ -159,18 +165,24 @@
         <div class="flex items-center gap-2">
           <div class="text-[10px] sm:text-xs tracking-[0.22em] text-teal-300/80 uppercase">Score</div>
           <span id="hud-level-badge" class="mono text-[10px] px-1.5 py-0.5 rounded bg-teal-500/20 border border-teal-400/50 text-teal-200 font-bold">MEDIUM</span>
+          <span id="hud-mode-badge" class="mono text-[10px] px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/50 text-sky-200 font-bold">FINISH RUN</span>
         </div>
         <div id="hud-score" class="mono text-xl sm:text-3xl font-bold text-white hud-text leading-none mt-0.5">000000</div>
         <div class="mt-1 flex items-center gap-3 text-[11px] sm:text-xs text-teal-200/90 mono">
           <span>ONYX: <strong id="hud-kills" class="text-amber-300">0</strong></span>
           <span>GATES: <strong id="hud-barriers" class="text-cyan-300">0</strong></span>
+          <span id="hud-dist-wrap">DIST: <strong id="hud-dist" class="text-emerald-300">0%</strong></span>
         </div>
       </div>
 
-      <!-- Center Compass Heading -->
-      <div class="hud-panel rounded-lg px-3.5 py-1.5 text-center hidden sm:block">
-        <div class="text-[9px] tracking-[0.28em] text-teal-300/75 uppercase">Heading</div>
-        <div id="hud-heading" class="mono text-lg font-bold text-teal-200 hud-text leading-tight">000°</div>
+      <!-- Center Compass Heading & Tactical Radar -->
+      <div class="hud-panel rounded-lg px-3.5 py-1.5 text-center hidden sm:flex items-center gap-3">
+        <div>
+          <div class="text-[9px] tracking-[0.28em] text-teal-300/75 uppercase">Heading</div>
+          <div id="hud-heading" class="mono text-lg font-bold text-teal-200 hud-text leading-tight">000°</div>
+          <div id="hud-flight-tag" class="mono text-[9px] text-amber-300">FWD</div>
+        </div>
+        <canvas id="radar-canvas" width="64" height="64" class="rounded-full border border-teal-400/50 bg-slate-950/80"></canvas>
       </div>
 
       <!-- Audio Mute Toggle -->
@@ -248,6 +260,16 @@
           <span>NITRO</span>
           <span id="hud-nitro-btn-sub" class="mono text-[9px] text-sky-300/85 font-normal">N / SHIFT</span>
         </button>
+
+        <button id="btn-flares" class="hud-panel rounded-xl px-2.5 py-2.5 text-[11px] font-bold text-amber-200 border-amber-400/50 active:scale-95 transition flex flex-col items-center">
+          <span>FLARES</span>
+          <span id="hud-flares" class="mono text-[9px] text-amber-300/85 font-normal">3 · E</span>
+        </button>
+
+        <button id="btn-reverse" class="hud-panel rounded-xl px-2.5 py-2.5 text-[11px] font-bold text-fuchsia-200 border-fuchsia-400/50 active:scale-95 transition flex flex-col items-center">
+          <span>REV</span>
+          <span class="mono text-[9px] text-fuchsia-300/85 font-normal">X / U FLIP</span>
+        </button>
       </div>
 
       <!-- Right: Altitude & Hull -->
@@ -301,6 +323,48 @@
           <div class="mono text-[10px] text-slate-300 mt-0.5">+2500 / ONYX</div>
           <div class="mono text-[10px] text-cyan-300">4 MISSILES</div>
         </button>
+      </div>
+
+      <!-- Separated Mode, Jet & Livery, and Weather Options -->
+      <div class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2 text-left">
+        <div class="rounded-xl border border-slate-800 bg-slate-900/75 p-2">
+          <div class="mono text-[9px] tracking-[0.2em] text-sky-300 uppercase mb-1.5">Mode</div>
+          <div class="grid grid-cols-3 gap-1">
+            <button data-mode="finish" class="opt-btn active interactive-btn rounded-lg border border-slate-700 py-1 mono text-[10px] text-center">FINISH</button>
+            <button data-mode="battle360" class="opt-btn interactive-btn rounded-lg border border-slate-700 py-1 mono text-[10px] text-center">360°</button>
+            <button data-mode="endless" class="opt-btn interactive-btn rounded-lg border border-slate-700 py-1 mono text-[10px] text-center">ENDLESS</button>
+          </div>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/75 p-2">
+          <div class="mono text-[9px] tracking-[0.2em] text-teal-300 uppercase mb-1.5">Jet &amp; Livery</div>
+          <div class="grid grid-cols-2 gap-1">
+            <button data-livery="teal" class="opt-btn active interactive-btn rounded-lg border border-slate-700 py-1 mono text-[10px] text-center">TEAL</button>
+            <button data-livery="viper" class="opt-btn interactive-btn rounded-lg border border-slate-700 py-1 mono text-[10px] text-center">VIPER</button>
+            <button data-livery="stealth" class="opt-btn interactive-btn rounded-lg border border-slate-700 py-1 mono text-[10px] text-center">STEALTH</button>
+            <button data-livery="arctic" class="opt-btn interactive-btn rounded-lg border border-slate-700 py-1 mono text-[10px] text-center">ARCTIC</button>
+          </div>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/75 p-2">
+          <div class="mono text-[9px] tracking-[0.2em] text-amber-300 uppercase mb-1.5">Weather</div>
+          <div class="grid grid-cols-2 gap-1">
+            <button data-weather="mist" class="opt-btn active interactive-btn rounded-lg border border-slate-700 py-1 mono text-[10px] text-center">MIST</button>
+            <button data-weather="storm" class="opt-btn interactive-btn rounded-lg border border-slate-700 py-1 mono text-[10px] text-center">STORM</button>
+            <button data-weather="dusk" class="opt-btn interactive-btn rounded-lg border border-slate-700 py-1 mono text-[10px] text-center">DUSK</button>
+            <button data-weather="night" class="opt-btn interactive-btn rounded-lg border border-slate-700 py-1 mono text-[10px] text-center">NIGHT</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fastest Time Records & Multi-Battle Rooms -->
+      <div class="mt-3 rounded-xl border border-slate-800 bg-slate-900/75 p-2.5 text-left flex flex-wrap items-center justify-between gap-2">
+        <div class="mono text-[10px] text-emerald-300">
+          BEST FINISH: <strong id="best-time-label">--:--.-</strong>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button data-room="ALPHA" class="room-btn opt-btn active interactive-btn rounded border border-slate-700 px-2 py-0.5 mono text-[10px]">ROOM A</button>
+          <button data-room="BRAVO" class="room-btn opt-btn interactive-btn rounded border border-slate-700 px-2 py-0.5 mono text-[10px]">ROOM B</button>
+          <button data-room="DELTA" class="room-btn opt-btn interactive-btn rounded border border-slate-700 px-2 py-0.5 mono text-[10px]">ROOM C</button>
+        </div>
       </div>
 
       <!-- Controls Grid -->
@@ -871,7 +935,6 @@
           uniform vec3 uSunDir;
           varying vec3 vWorldPos;
           void main() {
-            // Animated wave ripples
             float w1 = sin(vWorldPos.x * 0.24 + uTime * 2.6 + cos(vWorldPos.z * 0.14));
             float w2 = cos(vWorldPos.z * 0.29 - uTime * 2.2 + sin(vWorldPos.x * 0.19));
             vec3 normal = normalize(vec3(w1 * 0.09, 1.0, w2 * 0.09));
@@ -879,7 +942,6 @@
             vec3 viewDir = normalize(cameraPosition - vWorldPos);
             float fresnel = pow(1.0 - max(dot(viewDir, normal), 0.0), 3.0);
 
-            // Mirror river cliff shadow silhouettes along valley banks
             float bankCurve = sin(vWorldPos.z * 0.008) * 38.0;
             float distFromCenter = abs(vWorldPos.x - bankCurve);
             float cliffMirror = smoothstep(55.0, 145.0, distFromCenter);
@@ -887,12 +949,10 @@
             vec3 col = mix(uDeepColor, uSkyColor, clamp(fresnel * 1.05 + 0.18, 0.0, 0.92));
             col = mix(col, vec3(0.06, 0.14, 0.11), cliffMirror * 0.65);
 
-            // Sparkling golden sun reflection path
             vec3 refl = reflect(-uSunDir, normal);
             float spec = pow(max(dot(viewDir, refl), 0.0), 42.0);
             col += uSunColor * spec * 1.45;
 
-            // Gentle aerial mist blend with distance
             float dist = length(cameraPosition - vWorldPos);
             float fog = 1.0 - exp(-pow(dist * 0.00145, 2.0));
             col = mix(col, vec3(0.15, 0.3, 0.3), clamp(fog, 0.0, 0.95));
@@ -935,7 +995,6 @@
         rockBody.position.y = height * 0.5 - 6;
         group.add(rockBody);
 
-        // Jungle tree canopy tufts crowning tower tops
         const tuftCount = 2 + Math.floor(Math.random() * 3);
         for (let j = 0; j < tuftCount; j++) {
           const tuft = new THREE.Mesh(
@@ -965,24 +1024,20 @@
         towers.push(buildKarstTower(x, z));
       }
 
-      // Detailed multi-part Fighter Jet Mesh (intakes, wings, missiles, afterburners)
       function buildFighterJet(isEnemy = false) {
         const group = new THREE.Group();
         const hullMat = isEnemy ? enemyHullMat : playerHullMat;
         const trimColor = isEnemy ? 0xff3b3b : 0x22d3ee;
 
-        // Main fuselage spine
         const fuselage = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.9, 7.6), hullMat);
         group.add(fuselage);
 
-        // Sculpted radome nose cone
         const noseGeo = new THREE.ConeGeometry(0.76, 3.6, 8);
         noseGeo.rotateX(-Math.PI / 2);
         const nose = new THREE.Mesh(noseGeo, hullMat);
         nose.position.set(0, -0.04, -5.5);
         group.add(nose);
 
-        // Tinted cockpit canopy
         const canopyGeo = new THREE.SphereGeometry(0.62, 10, 8);
         canopyGeo.scale(0.92, 0.68, 2.35);
         const canopy = new THREE.Mesh(
@@ -997,7 +1052,6 @@
         canopy.position.set(0, 0.56, -2.05);
         group.add(canopy);
 
-        // Twin side air intakes with dark inlets
         const intakeMat = new THREE.MeshBasicMaterial({ color: 0x080a0d });
         for (const side of [-1, 1]) {
           const duct = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.64, 3.8), hullMat);
@@ -1009,7 +1063,6 @@
           group.add(opening);
         }
 
-        // Swept main wings
         const wingShape = new THREE.Shape();
         wingShape.moveTo(0, 0);
         wingShape.lineTo(4.6, 2.5);
@@ -1029,21 +1082,18 @@
         leftWing.position.x = -0.75;
         group.add(leftWing);
 
-        // Horizontal tail elevons
         for (const side of [-1, 1]) {
           const tail = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.12, 1.45), hullMat);
           tail.position.set(side * 1.55, 0.05, 3.1);
           tail.rotation.y = side * -0.25;
           group.add(tail);
 
-          // Twin canted vertical stabilizers
           const fin = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.75, 1.9), hullMat);
           fin.position.set(side * 1.05, 0.92, 2.75);
           fin.rotation.z = side * -0.26;
           fin.rotation.x = 0.15;
           group.add(fin);
 
-          // Wingtip navigation rail & strobe
           const nav = new THREE.Mesh(
             new THREE.SphereGeometry(0.13, 6, 6),
             new THREE.MeshBasicMaterial({ color: isEnemy ? 0xff2222 : side < 0 ? 0xff4444 : 0x22ff99 })
@@ -1051,7 +1101,6 @@
           nav.position.set(side * 5.25, 0.0, 2.0);
           group.add(nav);
 
-          // Visible underwing missile pylons & mounted missiles
           const pylonMissile = new THREE.Mesh(
             new THREE.CylinderGeometry(0.1, 0.1, 2.2, 6).rotateX(Math.PI / 2),
             new THREE.MeshStandardMaterial({ color: trimColor, roughness: 0.35, metalness: 0.5 })
@@ -1060,7 +1109,6 @@
           group.add(pylonMissile);
         }
 
-        // Twin engine exhaust nozzles + animated afterburner flame cones
         const flames = [];
         for (const side of [-1, 1]) {
           const nozzle = new THREE.Mesh(
@@ -1113,7 +1161,7 @@
       player.position.set(0, 58, 0);
       scene.add(player);
 
-      // Shared geometries to keep frame times smooth
+      // Shared geometries
       const sharedMissileGeo = new THREE.CylinderGeometry(0.2, 0.24, 3.4, 6).rotateX(Math.PI / 2);
       const sharedBulletGeo = new THREE.BoxGeometry(0.18, 0.18, 3.6);
       const sharedEnemyBoltGeo = new THREE.SphereGeometry(0.75, 6, 6);
@@ -1151,7 +1199,6 @@
         sfx.playExplosion(big);
         if (big) cameraShake = Math.max(cameraShake, 1.15);
 
-        // Expanding shockwave ring
         const ringMat = new THREE.MeshBasicMaterial({
           color: big ? 0xffbb55 : 0xffe699,
           side: THREE.DoubleSide,
@@ -1173,7 +1220,6 @@
           type: 'ring'
         });
 
-        // Fireball smoke clouds
         const smokeCount = big ? 14 : 6;
         for (let i = 0; i < smokeCount; i++) {
           const isFire = i < smokeCount * 0.55;
@@ -1199,7 +1245,6 @@
           });
         }
 
-        // Flying glowing sparks/debris
         const sparkCount = big ? 16 : 6;
         for (let i = 0; i < sparkCount; i++) {
           const mat = new THREE.MeshBasicMaterial({ color: 0xffe885, transparent: true, opacity: 1 });
@@ -1264,9 +1309,111 @@
 
       let currentDiffKey = 'medium';
       let currentDiff = DIFFICULTY.medium;
+      let currentMode = 'finish'; // 'finish' | 'battle360' | 'endless'
+      let currentLivery = 'teal';
+      let currentWeather = 'mist';
+      let currentRoom = 'ALPHA';
+      let flaresAmmo = 3;
+      let reverseThrust = false;
+      let flipTimer = 0;
+      let runElapsed = 0;
+      const FINISH_DISTANCE = 3200;
+      const bestTimesKey = 'canyon_strike_best_times_v1';
 
-      const STATE = { MENU: 0, PLAYING: 1, GAMEOVER: 2 };
+      const LIVERIES = {
+        teal: { base: '#536975', stripe: '#22d3ee' },
+        viper: { base: '#8c6d46', stripe: '#f97316' },
+        stealth: { base: '#1e222b', stripe: '#a855f7' },
+        arctic: { base: '#cbd5e1', stripe: '#ef4444' }
+      };
+
+      const WEATHERS = {
+        mist: { fog: 0x264c4d, top: 0x0b2a3d, mid: 0x2d6968, horizon: 0xe7b67c, ray: 0xffe6b3 },
+        storm: { fog: 0x1b2a36, top: 0x09111a, mid: 0x1e3342, horizon: 0x4f6878, ray: 0x93c5fd },
+        dusk: { fog: 0x4a2a2d, top: 0x1b0f29, mid: 0x7c2d36, horizon: 0xfb923c, ray: 0xfdba74 },
+        night: { fog: 0x0b1622, top: 0x030712, mid: 0x0f1f33, horizon: 0x1e3a5f, ray: 0x38bdf8 }
+      };
+
+      function applyLivery(key) {
+        currentLivery = key;
+        const cfg = LIVERIES[key] || LIVERIES.teal;
+        playerHullMat.map = createBurntMetalTexture(cfg.base, cfg.stripe);
+        playerHullMat.needsUpdate = true;
+      }
+
+      function applyWeather(key) {
+        currentWeather = key;
+        const cfg = WEATHERS[key] || WEATHERS.mist;
+        scene.background.setHex(cfg.fog);
+        scene.fog.color.setHex(cfg.fog);
+        skyMat.uniforms.uTop.value.setHex(cfg.top);
+        skyMat.uniforms.uMid.value.setHex(cfg.mid);
+        skyMat.uniforms.uHorizon.value.setHex(cfg.horizon);
+        godRayMat.uniforms.uColor.value.setHex(cfg.ray);
+      }
+
+      function getBestTimes() {
+        try { return JSON.parse(localStorage.getItem(bestTimesKey) || '{}'); } catch { return {}; }
+      }
+
+      function formatTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = (sec % 60).toFixed(1).padStart(4, '0');
+        return `${String(m).padStart(2, '0')}:${s}`;
+      }
+
+      function refreshBestTimeLabel() {
+        const times = getBestTimes();
+        const key = `${currentRoom}_${currentDiffKey}`;
+        const el = document.getElementById('best-time-label');
+        if (el) el.textContent = times[key] ? formatTime(times[key]) : '--:--.-';
+      }
+
+      function createBarrier(zPos) {
+        const group = new THREE.Group();
+        const riverOff = Math.sin(zPos * 0.008) * 32;
+        const xPos = riverOff + (Math.random() - 0.5) * 85;
+        const yPos = 38 + Math.random() * 46;
+
+        const ringGeo = new THREE.TorusGeometry(22, 1.3, 10, 28);
+        const ringMat = new THREE.MeshBasicMaterial({
+          color: 0x22d3ee,
+          transparent: true,
+          opacity: 0.85
+        });
+        const ring = new THREE.Mesh(ringGeo, ringMat);
+        group.add(ring);
+
+        group.position.set(xPos, yPos, zPos);
+        group.userData = { radius: 26, cleared: false };
+        scene.add(group);
+        return group;
+      }
+
+      // Finish line extraction arch
+      const finishArch = new THREE.Group();
+      const archGeo = new THREE.TorusGeometry(65, 3.2, 12, 36, Math.PI);
+      const archMat = new THREE.MeshStandardMaterial({
+        color: 0x34d399,
+        emissive: 0x059669,
+        roughness: 0.4,
+        metalness: 0.5
+      });
+      const archMesh = new THREE.Mesh(archGeo, archMat);
+      finishArch.add(archMesh);
+      finishArch.position.set(0, 0, -FINISH_DISTANCE);
+      finishArch.visible = false;
+      scene.add(finishArch);
+
+      // Core simulation state & input bindings
+      const STATE = { MENU: 'MENU', PLAYING: 'PLAYING', GAMEOVER: 'GAMEOVER' };
       let gameState = STATE.MENU;
+      const enemies = [];
+      const missiles = [];
+      const bullets = [];
+      const enemyProjectiles = [];
+      const barriers = [];
+      const obstacles = [];
 
       let score = 0;
       let kills = 0;
@@ -1275,55 +1422,61 @@
       let nitroCharge = 0;
       let nitroActive = false;
       let doubleSpeedTimer = 0;
-      let missileAmmo = 6;
       let maxMissiles = 10;
+      let missileAmmo = 6;
       let missileCooldown = 0;
       let gunCooldown = 0;
-      let lockTarget = null;
-      let lockSoundTimer = 0;
-
-      // Flight physics
-      let speed = 80;
       let pitch = 0;
       let yaw = 0;
       let roll = 0;
+      let speed = 80;
       let cameraShake = 0;
+      let lockTarget = null;
+      let lockSoundTimer = 0;
 
-      const enemies = [];
-      const missiles = [];
-      const bullets = [];
-      const enemyProjectiles = [];
-      const barriers = [];
-      const obstacles = [];
-
-      // Input state (keyboard + mouse + touch drag steering)
       const keys = {};
+      let mouseGunDown = false;
+      let btnGunHeld = false;
+      const touchSteer = { active: false, startX: 0, startY: 0, dx: 0, dy: 0 };
+
+      const btnFireGun = document.getElementById('btn-fire-gun');
+      const btnFireMissile = document.getElementById('btn-fire-missile');
+      const btnNitro = document.getElementById('btn-nitro');
+      const btnFlares = document.getElementById('btn-flares');
+      const btnReverse = document.getElementById('btn-reverse');
+
       window.addEventListener('keydown', (e) => {
         keys[e.code] = true;
-        if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
-          e.preventDefault();
-        }
         if (gameState !== STATE.PLAYING) return;
         if (e.code === 'KeyF') firePlayerMissile();
         if (e.code === 'KeyN' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') activateNitro();
+        if (e.code === 'KeyE' && flaresAmmo > 0) {
+          flaresAmmo--;
+          document.getElementById('hud-flares').textContent = `${flaresAmmo} · E`;
+          showBonusBanner('FLARES DEPLOYED', 'text-amber-200', 'border-amber-400');
+          sfx.playMissileLaunch(false);
+        }
+        if (e.code === 'KeyX' && currentMode === 'battle360') {
+          reverseThrust = !reverseThrust;
+        }
+        if (e.code === 'KeyU' && currentMode === 'battle360') {
+          yaw += Math.PI;
+          flipTimer = 0.4;
+          showBonusBanner('180° FLIP', 'text-fuchsia-200', 'border-fuchsia-400');
+        }
       });
       window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
-      let mouseGunDown = false;
       canvas.addEventListener('mousedown', (e) => {
         if (gameState !== STATE.PLAYING) return;
-        sfx.init();
         if (e.button === 0) mouseGunDown = true;
         if (e.button === 2) firePlayerMissile();
       });
       window.addEventListener('mouseup', () => { mouseGunDown = false; });
       canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
-      // Touch-drag steering on canvas for smooth mobile play
-      let touchSteer = { active: false, startX: 0, startY: 0, dx: 0, dy: 0 };
       canvas.addEventListener('touchstart', (e) => {
-        if (gameState !== STATE.PLAYING) return;
-        sfx.init();
+        if (!e.touches.length) return;
         const t = e.touches[0];
         touchSteer.active = true;
         touchSteer.startX = t.clientX;
@@ -1332,43 +1485,71 @@
         touchSteer.dy = 0;
       }, { passive: true });
       canvas.addEventListener('touchmove', (e) => {
-        if (!touchSteer.active || gameState !== STATE.PLAYING) return;
+        if (!touchSteer.active || !e.touches.length) return;
         const t = e.touches[0];
         touchSteer.dx = THREE.MathUtils.clamp((t.clientX - touchSteer.startX) / 70, -1, 1);
         touchSteer.dy = THREE.MathUtils.clamp((t.clientY - touchSteer.startY) / 70, -1, 1);
       }, { passive: true });
-      window.addEventListener('touchend', () => {
+      canvas.addEventListener('touchend', () => {
         touchSteer.active = false;
         touchSteer.dx = 0;
         touchSteer.dy = 0;
       });
 
-      // Dedicated HUD Buttons
-      const btnFireGun = document.getElementById('btn-fire-gun');
-      const btnFireMissile = document.getElementById('btn-fire-missile');
-      const btnNitro = document.getElementById('btn-nitro');
+      if (btnFireGun) {
+        btnFireGun.addEventListener('pointerdown', () => { btnGunHeld = true; });
+        window.addEventListener('pointerup', () => { btnGunHeld = false; });
+      }
+      if (btnFireMissile) btnFireMissile.addEventListener('click', () => { if (gameState === STATE.PLAYING) firePlayerMissile(); });
+      if (btnNitro) btnNitro.addEventListener('click', () => { if (gameState === STATE.PLAYING) activateNitro(); });
+      if (btnFlares) {
+        btnFlares.addEventListener('click', () => {
+          if (gameState === STATE.PLAYING && flaresAmmo > 0) {
+            flaresAmmo--;
+            document.getElementById('hud-flares').textContent = `${flaresAmmo} · E`;
+            showBonusBanner('FLARES DEPLOYED', 'text-amber-200', 'border-amber-400');
+          }
+        });
+      }
+      if (btnReverse) {
+        btnReverse.addEventListener('click', () => {
+          if (currentMode === 'battle360') reverseThrust = !reverseThrust;
+        });
+      }
 
-      let btnGunHeld = false;
-      btnFireGun.addEventListener('mousedown', (e) => { e.stopPropagation(); sfx.init(); btnGunHeld = true; });
-      btnFireGun.addEventListener('mouseup', () => { btnGunHeld = false; });
-      btnFireGun.addEventListener('mouseleave', () => { btnGunHeld = false; });
-      btnFireGun.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); sfx.init(); btnGunHeld = true; });
-      btnFireGun.addEventListener('touchend', () => { btnGunHeld = false; });
-
-      btnFireMissile.addEventListener('click', (e) => {
-        e.stopPropagation();
-        sfx.init();
-        if (gameState === STATE.PLAYING) firePlayerMissile();
+      document.querySelectorAll('[data-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-mode]').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentMode = btn.dataset.mode;
+        });
       });
-      btnNitro.addEventListener('click', (e) => {
-        e.stopPropagation();
-        sfx.init();
-        if (gameState === STATE.PLAYING) activateNitro();
+      document.querySelectorAll('[data-livery]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-livery]').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          applyLivery(btn.dataset.livery);
+        });
+      });
+      document.querySelectorAll('[data-weather]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-weather]').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          applyWeather(btn.dataset.weather);
+        });
       });
 
-      // ============================================================
-      // 8. HUD & UI HELPERS
-      // ============================================================
+      document.querySelectorAll('.room-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.room-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentRoom = btn.dataset.room;
+          refreshBestTimeLabel();
+        });
+      });
+      refreshBestTimeLabel();
+
+      // Cached HUD references & UI helpers
       const hudEl = document.getElementById('hud');
       const startScreen = document.getElementById('start-screen');
       const gameoverScreen = document.getElementById('gameover-screen');
@@ -1376,84 +1557,51 @@
       const killsEl = document.getElementById('hud-kills');
       const barriersEl = document.getElementById('hud-barriers');
       const levelBadgeEl = document.getElementById('hud-level-badge');
-      const headingEl = document.getElementById('hud-heading');
+      const targetReticlesEl = document.getElementById('target-reticles');
+      const killFeedEl = document.getElementById('kill-feed');
+      const warningBanner = document.getElementById('warning-banner');
       const speedEl = document.getElementById('hud-speed');
       const altEl = document.getElementById('hud-alt');
+      const headingEl = document.getElementById('hud-heading');
       const abBar = document.getElementById('hud-ab-bar');
       const abPct = document.getElementById('hud-ab-pct');
       const hullBar = document.getElementById('hud-hull-bar');
       const hullPct = document.getElementById('hud-hull-pct');
-      const missileCountEl = document.getElementById('hud-missile-count');
-      const targetReticlesEl = document.getElementById('target-reticles');
-      const killFeedEl = document.getElementById('kill-feed');
-      const warningBanner = document.getElementById('warning-banner');
       const speedLines = document.getElementById('speed-lines');
       const damageFlash = document.getElementById('damage-flash');
 
       function updateMissileHUD() {
-        missileCountEl.textContent = missileAmmo;
-        btnFireMissile.classList.toggle('opacity-50', missileAmmo <= 0);
+        const countEl = document.getElementById('hud-missile-count');
+        if (countEl) countEl.textContent = missileAmmo;
       }
 
-      function showBonusBanner(text, colorClass = 'text-amber-300', borderClass = 'border-amber-400/80') {
+      function showBonusBanner(text, textClass = 'text-cyan-200', borderClass = 'border-cyan-300') {
+        if (!killFeedEl) return;
         const banner = document.createElement('div');
-        banner.className = `kill-banner px-4 py-1.5 rounded-lg bg-slate-950/85 border ${borderClass} shadow-lg`;
-        banner.innerHTML = `<span class="mono text-xs sm:text-base font-bold tracking-[0.14em] ${colorClass}">${text}</span>`;
+        banner.className = `kill-banner px-4 py-1 rounded-full bg-slate-950/85 border ${borderClass} ${textClass} mono text-xs sm:text-sm font-bold tracking-wider`;
+        banner.textContent = text;
         killFeedEl.appendChild(banner);
-        setTimeout(() => banner.remove(), 2200);
+        setTimeout(() => banner.remove(), 2150);
       }
 
       function showKillNotification() {
-        showBonusBanner(`ONYX DOWN +${currentDiff.killScore}`, 'text-amber-300', 'border-amber-400/80');
+        showBonusBanner(`ONYX DOWN +${currentDiff.killScore}`, 'text-amber-300', 'border-amber-400');
       }
 
       function flashDamage() {
-        damageFlash.style.opacity = '1';
+        if (!damageFlash) return;
+        damageFlash.style.opacity = '0.9';
         setTimeout(() => { damageFlash.style.opacity = '0'; }, 160);
       }
 
       function activateNitro() {
-        if (nitroCharge >= 100 && !nitroActive) {
-          nitroActive = true;
-          showBonusBanner('NITRO ENGAGED // MAX SPEED', 'text-sky-200', 'border-sky-300');
-          sfx.playMissileLaunch(false);
-        } else if (nitroCharge < 100 && !nitroActive) {
-          showBonusBanner(`NITRO ${Math.round(nitroCharge)}% // HIT BARRIERS`, 'text-sky-300', 'border-sky-500/70');
-        }
+        if (nitroActive || nitroCharge < 100) return;
+        nitroActive = true;
+        cameraShake = Math.max(cameraShake, 0.75);
+        sfx.playMissileLaunch(true);
+        showBonusBanner('NITRO ENGAGED', 'text-sky-200', 'border-sky-300');
       }
 
-      // Pass-Through Barrier Gate Builder
-      function createBarrier(zPos) {
-        const group = new THREE.Group();
-        const riverOff = Math.sin(zPos * 0.008) * 32;
-        const xPos = riverOff + (Math.random() - 0.5) * 85;
-        const yPos = 38 + Math.random() * 46;
-
-        const ring = new THREE.Mesh(
-          new THREE.TorusGeometry(19, 1.35, 10, 32),
-          new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.92 })
-        );
-        group.add(ring);
-
-        const innerGlow = new THREE.Mesh(
-          new THREE.RingGeometry(16, 18.5, 32),
-          new THREE.MeshBasicMaterial({
-            color: 0xfde047,
-            side: THREE.DoubleSide,
-            transparent: true,
-            opacity: 0.48,
-            blending: THREE.AdditiveBlending
-          })
-        );
-        group.add(innerGlow);
-
-        group.position.set(xPos, yPos, zPos);
-        group.userData = { radius: 20, cleared: false };
-        scene.add(group);
-        return group;
-      }
-
-      // Canyon Obstacle Builder (river pillars, floating boulders, overhead stone beams)
       function createObstacle(zPos) {
         const group = new THREE.Group();
         const kind = Math.floor(Math.random() * 3);
@@ -1502,7 +1650,6 @@
         });
       }
 
-      // Unlimited Normal Gun (rapid dual tracer cannon)
       function firePlayerGun() {
         if (gunCooldown > 0) return;
         gunCooldown = 0.095;
@@ -1528,7 +1675,6 @@
         }
       }
 
-      // Limited Missiles (randomly LOCK-ON homing or UNGUIDED fast)
       function firePlayerMissile() {
         if (missileCooldown > 0) return;
         if (missileAmmo <= 0) {
@@ -1559,7 +1705,6 @@
         mMesh.quaternion.copy(player.quaternion);
         scene.add(mMesh);
 
-        // Lock onto reticle target or nearest forward Onyx jet
         let nearest = lockTarget;
         if (isHoming && !nearest && enemies.length > 0) {
           let minDist = Infinity;
@@ -1582,7 +1727,6 @@
         });
       }
 
-      // Enemy return fire bolt
       function fireEnemyBolt(enemy) {
         const toPlayer = player.position.clone().sub(enemy.mesh.position);
         const dist = toPlayer.length();
@@ -1602,7 +1746,6 @@
         });
       }
 
-      // Difficulty Selector
       document.querySelectorAll('.diff-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           document.querySelectorAll('.diff-btn').forEach((b) => b.classList.remove('active'));
@@ -1612,7 +1755,6 @@
         });
       });
 
-      // Audio Mute Toggle
       const muteBtn = document.getElementById('mute-btn');
       const iconOn = document.getElementById('icon-audio-on');
       const iconOff = document.getElementById('icon-audio-off');
@@ -1651,6 +1793,14 @@
         doubleSpeedTimer = 0;
         maxMissiles = currentDiff.maxMissiles;
         missileAmmo = currentDiff.startMissiles;
+        flaresAmmo = 3;
+        reverseThrust = false;
+        flipTimer = 0;
+        runElapsed = 0;
+        document.getElementById('hud-flares').textContent = `${flaresAmmo} · E`;
+        document.getElementById('hud-mode-badge').textContent = currentMode === 'battle360' ? 'BATTLE 360°' : currentMode === 'finish' ? 'FINISH RUN' : 'ENDLESS';
+        document.getElementById('hud-dist-wrap').classList.toggle('hidden', currentMode !== 'finish');
+        finishArch.visible = currentMode === 'finish';
         missileCooldown = 0;
         gunCooldown = 0;
         pitch = 0;
@@ -1663,7 +1813,6 @@
         player.rotation.set(0, 0, 0);
         player.visible = true;
 
-        // Re-center towers safely away from immediate spawn corridor
         towers.forEach((t, i) => {
           const z = -i * (WORLD_SPAN_Z / towers.length) - 90;
           const side = i % 2 === 0 ? -1 : 1;
@@ -1722,7 +1871,6 @@
         gameState = STATE.MENU;
       });
 
-      // Responsive Canvas Resize
       function handleResize() {
         const w = window.innerWidth;
         const h = window.innerHeight;
@@ -1764,7 +1912,6 @@
         }
 
         if (gameState === STATE.PLAYING) {
-          // Combined Keyboard + Touch Steering Input
           const keyUp = (keys['KeyW'] || keys['ArrowUp']) ? 1 : 0;
           const keyDown = (keys['KeyS'] || keys['ArrowDown']) ? 1 : 0;
           const keyLeft = (keys['KeyA'] || keys['ArrowLeft']) ? 1 : 0;
@@ -1774,22 +1921,24 @@
           const turnInput = THREE.MathUtils.clamp((keyLeft - keyRight) - (touchSteer.active ? touchSteer.dx : 0), -1, 1);
           const firingGun = keys['Space'] || mouseGunDown || btnGunHeld;
 
-          // Keep flight naturally heading forward down the river canyon
-          const targetPitch = pitchInput * 0.48;
-          pitch += (targetPitch - pitch) * dt * 5.0;
+          pitch = THREE.MathUtils.clamp(pitch + pitchInput * dt * 1.35, -0.65, 0.65);
+          player.position.y = THREE.MathUtils.clamp(player.position.y + pitchInput * speed * 0.42 * dt, 8, 165);
+          if (warningBanner) warningBanner.classList.toggle('hidden', player.position.y > 22);
 
-          const targetYaw = turnInput * 0.56;
-          yaw += (targetYaw - yaw) * dt * 3.8;
+          const targetYaw = currentMode === 'battle360' ? yaw + turnInput * dt * 2.1 : turnInput * 0.56;
+          if (currentMode === 'battle360') {
+            yaw = targetYaw;
+          } else {
+            yaw += (targetYaw - yaw) * dt * 3.8;
+          }
 
           const targetRoll = turnInput * 0.72;
           roll += (targetRoll - roll) * dt * 6.5;
 
-          // Weapons cooldowns & continuous normal gun
           if (gunCooldown > 0) gunCooldown -= dt;
           if (missileCooldown > 0) missileCooldown -= dt;
           if (firingGun) firePlayerGun();
 
-          // Nitro & Barrier Double-Speed state
           if (doubleSpeedTimer > 0) doubleSpeedTimer -= dt;
           if (nitroActive) {
             nitroCharge = Math.max(0, nitroCharge - dt * 26);
@@ -1800,18 +1949,15 @@
           const targetSpeed = nitroActive ? 178 : doubleSpeedTimer > 0 ? 142 : 82;
           speed += (targetSpeed - speed) * dt * 4.2;
 
-          // Nitro button state glow
           const nitroReady = nitroCharge >= 100 && !nitroActive;
           btnNitro.classList.toggle('nitro-ready', nitroReady);
           document.getElementById('hud-nitro-btn-sub').textContent = nitroActive ? 'ACTIVE!' : nitroReady ? 'READY!' : 'N / SHIFT';
 
-          // Dynamic FOV & speed lines
           const targetFov = nitroActive ? 82 : doubleSpeedTimer > 0 ? 74 : 64;
           camera.fov += (targetFov - camera.fov) * dt * 5.0;
           camera.updateProjectionMatrix();
           speedLines.style.opacity = boostActive ? '0.95' : '0';
 
-          // Animate Afterburner Flames
           const flameScale = boostActive ? 2.15 + Math.random() * 0.45 : 0.8 + Math.random() * 0.2;
           for (const f of player.userData.flames) {
             f.outer.scale.set(boostActive ? 1.45 : 0.95, flameScale, boostActive ? 1.45 : 0.95);
@@ -1819,39 +1965,50 @@
             f.inner.scale.set(1, flameScale * 0.85, 1);
           }
 
-          // Advance player jet
           player.rotation.order = 'YXZ';
           player.rotation.set(pitch, yaw, roll);
           const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(player.quaternion).normalize();
-          player.position.addScaledVector(forward, speed * dt);
+          const thrustDir = (currentMode === 'battle360' && reverseThrust) ? -1 : 1;
+          player.position.addScaledVector(forward, speed * thrustDir * dt);
+          document.getElementById('hud-flight-tag').textContent = (currentMode === 'battle360' && reverseThrust) ? 'REV' : 'FWD';
 
-          // Soft canyon boundary & ceiling
-          player.position.x = THREE.MathUtils.clamp(player.position.x, -CANYON_HALF_WIDTH + 30, CANYON_HALF_WIDTH - 30);
-          player.position.y = Math.min(player.position.y, 175);
-
-          // Low altitude warning & river skim damage
-          warningBanner.classList.toggle('hidden', player.position.y > 22);
-          if (player.position.y < 5.5) {
-            player.position.y = 5.5;
-            pitch = Math.max(0.22, pitch);
-            hull -= dt * 42;
-            flashDamage();
-            if (hull <= 0) triggerGameOver();
-          }
-
-          sfx.updateEngine((speed - 60) / 115, boostActive, true);
-
-          // Follow camera world planes
-          riverPlane.position.set(player.position.x, 0, player.position.z);
-          skyDome.position.copy(player.position);
-          for (const ray of godRays) {
-            if (ray.position.z > player.position.z + 160) {
-              ray.position.z -= 1320;
-              ray.position.x = player.position.x + (Math.random() - 0.5) * 260;
+          runElapsed += dt;
+          if (currentMode === 'finish') {
+            const pct = Math.min(100, Math.round((Math.abs(player.position.z) / FINISH_DISTANCE) * 100));
+            document.getElementById('hud-dist').textContent = `${pct}%`;
+            if (player.position.z <= -FINISH_DISTANCE) {
+              const times = getBestTimes();
+              const k = `${currentRoom}_${currentDiffKey}`;
+              if (!times[k] || runElapsed < times[k]) {
+                times[k] = runElapsed;
+                try { localStorage.setItem(bestTimesKey, JSON.stringify(times)); } catch {}
+              }
+              refreshBestTimeLabel();
+              score += 3000;
+              showBonusBanner(`FINISH LINE // ${formatTime(runElapsed)}`, 'text-emerald-200', 'border-emerald-300');
+              triggerGameOver();
             }
           }
 
-          // Update & check Barriers
+          // Mini 360° Radar
+          const rCanvas = document.getElementById('radar-canvas');
+          if (rCanvas) {
+            const rCtx = rCanvas.getContext('2d');
+            rCtx.clearRect(0, 0, 64, 64);
+            rCtx.strokeStyle = 'rgba(45,212,191,0.35)';
+            rCtx.beginPath(); rCtx.arc(32, 32, 24, 0, Math.PI * 2); rCtx.stroke();
+            rCtx.fillStyle = '#38bdf8';
+            rCtx.fillRect(30, 30, 4, 4);
+            for (const e of enemies) {
+              const dx = (e.mesh.position.x - player.position.x) / 14;
+              const dz = (e.mesh.position.z - player.position.z) / 14;
+              const rx = THREE.MathUtils.clamp(32 + dx, 4, 60);
+              const ry = THREE.MathUtils.clamp(32 + dz, 4, 60);
+              rCtx.fillStyle = dz > 0 ? '#f43f5e' : '#fbbf24';
+              rCtx.beginPath(); rCtx.arc(rx, ry, 2.5, 0, Math.PI * 2); rCtx.fill();
+            }
+          }
+
           for (const b of barriers) {
             b.rotation.z += dt * 0.85;
             if (!b.userData.cleared) {
@@ -1880,7 +2037,6 @@
             }
           }
 
-          // Update & check Obstacles
           for (const o of obstacles) {
             if (o.position.z > player.position.z + 110) {
               o.position.z -= WORLD_SPAN_Z;
@@ -1911,7 +2067,6 @@
             }
           }
 
-          // Wrap & collide Stone Towers
           for (const t of towers) {
             if (t.position.z > player.position.z + 140) {
               t.position.z -= WORLD_SPAN_Z;
@@ -1938,7 +2093,7 @@
 
           lockTarget = null;
           let bestLockScore = 0.72;
-          targetReticlesEl.innerHTML = '';
+          const enemyMetrics = [];
 
           for (let i = enemies.length - 1; i >= 0; i--) {
             const e = enemies[i];
@@ -1976,8 +2131,13 @@
               bestLockScore = dot;
               lockTarget = e;
             }
+            enemyMetrics.push({ e, dist });
+          }
 
-            // Project 3D position to HUD reticle
+          // Render reticles after final lockTarget is chosen
+          targetReticlesEl.innerHTML = '';
+          for (const item of enemyMetrics) {
+            const { e, dist } = item;
             const proj = e.mesh.position.clone().project(camera);
             if (proj.z < 1) {
               const sx = (proj.x * 0.5 + 0.5) * window.innerWidth;
@@ -2001,7 +2161,6 @@
             }
           }
 
-          // Update Normal Gun Bullets
           for (let i = bullets.length - 1; i >= 0; i--) {
             const b = bullets[i];
             b.life -= dt;
@@ -2033,7 +2192,6 @@
             }
           }
 
-          // Update Enemy Return Fire Bolts
           for (let i = enemyProjectiles.length - 1; i >= 0; i--) {
             const ep = enemyProjectiles[i];
             ep.life -= dt;
@@ -2056,7 +2214,6 @@
             }
           }
 
-          // Update Player Missiles (Lock-On & Unguided)
           for (let i = missiles.length - 1; i >= 0; i--) {
             const m = missiles[i];
             m.life -= dt;
@@ -2100,7 +2257,6 @@
             }
           }
 
-          // Smooth Chase Camera with shake
           const camOffset = new THREE.Vector3(0, 5.8, 17.5).applyQuaternion(player.quaternion);
           camera.position.lerp(player.position.clone().add(camOffset), dt * 8.5);
           if (cameraShake > 0) {
@@ -2110,7 +2266,6 @@
           }
           camera.lookAt(player.position.clone().addScaledVector(forward, 38));
 
-          // Update Tactical HUD Readouts
           speedEl.textContent = Math.round(speed * 5.4);
           altEl.textContent = Math.max(0, Math.round(player.position.y * 3.28));
           const hdg = (((-yaw * 180) / Math.PI) % 360 + 360) % 360;
@@ -2121,7 +2276,6 @@
           hullPct.textContent = `${Math.max(0, Math.round(hull))}%`;
         }
 
-        // Update Particle Effects in all states
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
           p.life -= dt;
@@ -2148,7 +2302,6 @@
         renderer.render(scene, camera);
       }
 
-      // Start render loop reliably once window finishes loading
       if (document.readyState === 'complete') {
         handleResize();
         animate();
