@@ -230,7 +230,7 @@
       let currentPlaneKey = 'raptor';
       let currentLiveryKey = 'teal';
       let currentWeatherKey = 'mist';
-      let currentQualityKey = 'extreme';
+      let currentQualityKey = 'ultra';
       let cameraMode = 0; // 0: Chase, 1: Wide Tactical, 2: Cockpit
 
       // ============================================================
@@ -265,7 +265,7 @@
       const sunLight = new THREE.DirectionalLight(WEATHER.mist.sun, 1.75);
       sunLight.position.set(160, 220, -180);
       sunLight.castShadow = true;
-      sunLight.shadow.mapSize.set(1024, 1024);
+      sunLight.shadow.mapSize.set(2048, 2048);
       sunLight.shadow.camera.near = 10;
       sunLight.shadow.camera.far = 650;
       const sd = 140;
@@ -508,7 +508,7 @@
       // 4. STRATIFIED KARST TOWERS, HILLS, DEPOTS & SHARED POOLING
       // ============================================================
       const WORLD_SPAN_Z = 1850;
-      const FINISH_DISTANCE = 2600;
+      const FINISH_DISTANCE = 3500;
       const towers = [];
       const hills = [];
 
@@ -1002,6 +1002,7 @@
       // ============================================================
       const STATE = { MENU: 'MENU', PLAYING: 'PLAYING', PAUSED: 'PAUSED', GAMEOVER: 'GAMEOVER' };
       let gameState = STATE.MENU;
+      let upgradeSystems = null;
 
       const enemies = [];
       const allies = [];
@@ -1350,6 +1351,7 @@
 
       function activateNitro() {
         if (nitro < 100 || nitroTimer > 0) return;
+        if (upgradeSystems) upgradeSystems.pulseEMP('nitro');
         nitro = 0;
         nitroTimer = 4.2;
         sfx.playSonicBoom();
@@ -1563,6 +1565,7 @@
         hudEl.classList.remove('hidden');
         cockpitOverlay.classList.toggle('hidden', cameraMode !== 2);
         gameState = STATE.PLAYING;
+        if (upgradeSystems) upgradeSystems.reset();
       }
 
       function togglePause() {
@@ -1906,6 +1909,38 @@
       refreshBestTimeLabel();
 
       // ============================================================
+      // 6B. CANYON STRIKE EXPANSION SYSTEMS
+      // ============================================================
+      upgradeSystems = window.CanyonStrikeUpgrades ? window.CanyonStrikeUpgrades.create({
+        THREE, scene, camera, renderer, WEATHER, skyUniforms, riverUniforms,
+        sunLight, hemiLight, rainPoints, disposeDynamicObject, spawnExplosion,
+        spawnParticle, bumpCombo, showBanner, bonusBanner, flashDamage, sfx,
+        getPlayer: () => player,
+        getMode: () => currentMode,
+        getWeatherKey: () => currentWeatherKey,
+        setWeatherKey: (key) => { currentWeatherKey = key; },
+        getElapsed: () => runElapsed,
+        getHull: () => hull,
+        setHull: (value) => { hull = value; },
+        getMaxHull: () => (AIRCRAFT[currentPlaneKey] || AIRCRAFT.raptor).hull,
+        getMissiles: () => missiles,
+        setMissiles: (value) => { missiles = value; document.getElementById('hud-missiles').textContent = missiles; },
+        getFlares: () => flareCount,
+        setFlares: (value) => { flareCount = value; document.getElementById('hud-flares').textContent = flareCount; },
+        getNitro: () => nitro,
+        setNitro: (value) => { nitro = value; },
+        getSpeed: () => speed,
+        getDoubleSpeedTimer: () => doubleSpeedTimer,
+        setDoubleSpeedTimer: (value) => { doubleSpeedTimer = value; },
+        getDiff: () => currentDiff,
+        getPlayerBullets: () => playerBullets,
+        getPlayerMissiles: () => playerMissiles,
+        getEnemyProjectiles: () => enemyProjectiles,
+        isPlaying: () => gameState === STATE.PLAYING,
+        triggerGameOver: (victory, reason) => triggerGameOver(victory, reason)
+      }) : null;
+
+      // ============================================================
       // 7. MAIN ANIMATION LOOP
       // ============================================================
       const _tipL = new THREE.Vector3();
@@ -2198,6 +2233,7 @@
             if (!b.passed && b.mesh.position.distanceTo(player.position) < 16) {
               b.passed = true;
               barriersCleared++;
+              if (upgradeSystems) upgradeSystems.pulseEMP('gate');
               bumpCombo(500);
               const gateMaxHull = (AIRCRAFT[currentPlaneKey] || AIRCRAFT.raptor).hull;
               missiles += 2; flareCount += 2; nitro = Math.min(100, nitro + 35); hull = Math.min(gateMaxHull, hull + 12);
@@ -2444,6 +2480,9 @@
               sfx.playRWRBeep(closestMissileDist < 110 ? 1580 : 1220);
             }
           }
+
+          // Seven modular Canyon Strike upgrades (bosses, weather, EMP, geysers, routes, tanker).
+          if (upgradeSystems) upgradeSystems.update(dt);
 
           // Pooled Particles update (no scene removal or GC churn)
           for (let i = 0; i < particles.length; i++) {
