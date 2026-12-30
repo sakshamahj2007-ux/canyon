@@ -13,7 +13,7 @@ A no-build-step Three.js browser game. Open `index.html` through a static host (
 
 1. **Hydro-dam finale (Finish):** curved concrete dam, four destructible glowing turbine generators, twin rail turrets, and extraction gate beyond the dam.
 2. **Dynamic weather:** mist transitions to dusk and then thunderstorm during a run, with lateral gusts and turbulence.
-3. **Armored carrier (Endless / 5v5):** carrier gunship with destructible engines, escort drones, and anti-air flak.
+3. **Armored carrier (Endless / 5v5):** carrier gunship with destructible engines, escort drones, anti-air flak, and automatic boss missile lock-on when in range.
 4. **EMP shockwave:** emitted by full Nitro and energy-gate passes; destroys nearby flak and stalls incoming enemy missiles.
 5. **Steam geysers:** thermal updrafts lift the jet and briefly obscure the canopy.
 6. **Slalom routes:** narrow high-risk left route with laser barriers and double-Nitro rings; wider right route with anti-air pressure.
