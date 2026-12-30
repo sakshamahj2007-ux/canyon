@@ -230,7 +230,8 @@
       let currentPlaneKey = 'raptor';
       let currentLiveryKey = 'teal';
       let currentWeatherKey = 'mist';
-      let currentQualityKey = 'extreme';
+      let selectedWeatherKey = 'mist';
+      let currentQualityKey = 'ultra';
       let cameraMode = 0; // 0: Chase, 1: Wide Tactical, 2: Cockpit
 
       // ============================================================
@@ -247,7 +248,8 @@
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, QUALITY.extreme.dpr));
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.28;
+      renderer.toneMappingExposure = 1.32;
+      renderer.outputEncoding = THREE.sRGBEncoding;
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -265,7 +267,10 @@
       const sunLight = new THREE.DirectionalLight(WEATHER.mist.sun, 1.75);
       sunLight.position.set(160, 220, -180);
       sunLight.castShadow = true;
-      sunLight.shadow.mapSize.set(1024, 1024);
+      sunLight.shadow.mapSize.set(2048, 2048);
+      sunLight.shadow.bias = -0.00018;
+      sunLight.shadow.normalBias = 0.035;
+      sunLight.shadow.radius = 3;
       sunLight.shadow.camera.near = 10;
       sunLight.shadow.camera.far = 650;
       const sd = 140;
@@ -508,7 +513,7 @@
       // 4. STRATIFIED KARST TOWERS, HILLS, DEPOTS & SHARED POOLING
       // ============================================================
       const WORLD_SPAN_Z = 1850;
-      const FINISH_DISTANCE = 2600;
+      const FINISH_DISTANCE = 3500;
       const towers = [];
       const hills = [];
 
@@ -968,6 +973,7 @@
 
       function applyWeather(key) {
         currentWeatherKey = key;
+        selectedWeatherKey = key;
         const w = WEATHER[key];
         scene.background.setHex(w.skyMid);
         scene.fog.color.setHex(w.fog);
@@ -1002,6 +1008,7 @@
       // ============================================================
       const STATE = { MENU: 'MENU', PLAYING: 'PLAYING', PAUSED: 'PAUSED', GAMEOVER: 'GAMEOVER' };
       let gameState = STATE.MENU;
+      let upgradeSystems = null;
 
       const enemies = [];
       const allies = [];
@@ -1014,7 +1021,7 @@
       const particles = [];
 
       const BOT_CALLSIGNS = ['VIPER-X', 'GHOST-9', 'REAPER', 'SHADOW', 'KESTREL', 'NOMAD'];
-      const MAX_PARTICLES = 220;
+      const MAX_PARTICLES = 320;
       const ENEMY_PLANES = ['felon', 'raptor', 'tomcat'];
       const ALLY_PLANES = ['raptor', 'tomcat', 'warthog'];
       let particleCursor = 0;
@@ -1263,7 +1270,10 @@
           return;
         }
         missiles--;
-        const isHoming = lockTarget !== null && enemies.includes(lockTarget);
+        const bossTarget = upgradeSystems ? upgradeSystems.getMissileTarget() : null;
+        const enemyTarget = lockTarget !== null && enemies.includes(lockTarget) ? lockTarget : null;
+        const missileTarget = bossTarget || enemyTarget;
+        const isHoming = missileTarget !== null;
         document.getElementById('hud-missiles').textContent = missiles;
         document.getElementById('hud-missile-type').textContent = isHoming ? 'LOCK-ON' : 'UNGUIDED';
         sfx.playMissile();
@@ -1275,7 +1285,7 @@
         m.position.copy(player.position).addScaledVector(fwd, 4.6);
         m.quaternion.copy(player.quaternion);
         scene.add(m);
-        playerMissiles.push({ mesh: m, vel: fwd.multiplyScalar(285), life: 4.2, target: isHoming ? lockTarget : null });
+        playerMissiles.push({ mesh: m, vel: fwd.multiplyScalar(285), life: 4.2, target: missileTarget });
       }
 
       function fireAllyMissile(ally, target) {
@@ -1350,6 +1360,7 @@
 
       function activateNitro() {
         if (nitro < 100 || nitroTimer > 0) return;
+        if (upgradeSystems) upgradeSystems.pulseEMP('nitro');
         nitro = 0;
         nitroTimer = 4.2;
         sfx.playSonicBoom();
@@ -1461,6 +1472,7 @@
       function triggerGameOver(isVictory = false, reason = 'SIGNAL LOST') {
         if (gameState === STATE.GAMEOVER) return;
         gameState = STATE.GAMEOVER;
+        if (upgradeSystems) upgradeSystems.stop();
         sfx.updateEngine(0, false, false);
         releaseGunPointer();
         resetJoystick();
@@ -1563,6 +1575,8 @@
         hudEl.classList.remove('hidden');
         cockpitOverlay.classList.toggle('hidden', cameraMode !== 2);
         gameState = STATE.PLAYING;
+        if (selectedWeatherKey !== currentWeatherKey) applyWeather(selectedWeatherKey);
+        if (upgradeSystems) upgradeSystems.reset();
       }
 
       function togglePause() {
@@ -1632,6 +1646,8 @@
       document.getElementById('resume-btn').addEventListener('click', togglePause);
       document.getElementById('cam-btn').addEventListener('click', cycleCamera);
       document.getElementById('quit-btn').addEventListener('click', () => {
+        if (upgradeSystems) upgradeSystems.stop();
+        if (selectedWeatherKey !== currentWeatherKey) applyWeather(selectedWeatherKey);
         pauseScreen.classList.add('hidden');
         hudEl.classList.add('hidden');
         cockpitOverlay.classList.add('hidden');
@@ -1642,6 +1658,8 @@
         gameState = STATE.MENU;
       });
       document.getElementById('go-menu-btn').addEventListener('click', () => {
+        if (upgradeSystems) upgradeSystems.stop();
+        if (selectedWeatherKey !== currentWeatherKey) applyWeather(selectedWeatherKey);
         gameoverScreen.classList.add('hidden');
         hudEl.classList.add('hidden');
         cockpitOverlay.classList.add('hidden');
@@ -1904,6 +1922,38 @@
       applyQuality(currentQualityKey);
       rebuildPlayerJet(currentPlaneKey);
       refreshBestTimeLabel();
+
+      // ============================================================
+      // 6B. CANYON STRIKE EXPANSION SYSTEMS
+      // ============================================================
+      upgradeSystems = window.CanyonStrikeUpgrades ? window.CanyonStrikeUpgrades.create({
+        THREE, scene, camera, renderer, WEATHER, skyUniforms, riverUniforms,
+        sunLight, hemiLight, rainPoints, disposeDynamicObject, spawnExplosion,
+        spawnParticle, bumpCombo, showBanner, bonusBanner, flashDamage, sfx,
+        getPlayer: () => player,
+        getMode: () => currentMode,
+        getWeatherKey: () => currentWeatherKey,
+        setWeatherKey: (key) => { currentWeatherKey = key; },
+        getElapsed: () => runElapsed,
+        getHull: () => hull,
+        setHull: (value) => { hull = value; },
+        getMaxHull: () => (AIRCRAFT[currentPlaneKey] || AIRCRAFT.raptor).hull,
+        getMissiles: () => missiles,
+        setMissiles: (value) => { missiles = value; document.getElementById('hud-missiles').textContent = missiles; },
+        getFlares: () => flareCount,
+        setFlares: (value) => { flareCount = value; document.getElementById('hud-flares').textContent = flareCount; },
+        getNitro: () => nitro,
+        setNitro: (value) => { nitro = value; },
+        getSpeed: () => speed,
+        getDoubleSpeedTimer: () => doubleSpeedTimer,
+        setDoubleSpeedTimer: (value) => { doubleSpeedTimer = value; },
+        getDiff: () => currentDiff,
+        getPlayerBullets: () => playerBullets,
+        getPlayerMissiles: () => playerMissiles,
+        getEnemyProjectiles: () => enemyProjectiles,
+        isPlaying: () => gameState === STATE.PLAYING,
+        triggerGameOver: (victory, reason) => triggerGameOver(victory, reason)
+      }) : null;
 
       // ============================================================
       // 7. MAIN ANIMATION LOOP
@@ -2198,6 +2248,7 @@
             if (!b.passed && b.mesh.position.distanceTo(player.position) < 16) {
               b.passed = true;
               barriersCleared++;
+              if (upgradeSystems) upgradeSystems.pulseEMP('gate');
               bumpCombo(500);
               const gateMaxHull = (AIRCRAFT[currentPlaneKey] || AIRCRAFT.raptor).hull;
               missiles += 2; flareCount += 2; nitro = Math.min(100, nitro + 35); hull = Math.min(gateMaxHull, hull + 12);
@@ -2344,10 +2395,13 @@
           for (let i = playerMissiles.length - 1; i >= 0; i--) {
             const m = playerMissiles[i];
             m.life -= dt;
-            if (m.target && enemies.includes(m.target)) {
-              const dir = m.target.mesh.position.clone().sub(m.mesh.position).normalize();
+            let targetMesh = null;
+            if (m.target && enemies.includes(m.target)) targetMesh = m.target.mesh;
+            else if (m.target && upgradeSystems) targetMesh = upgradeSystems.getTargetMesh(m.target);
+            if (targetMesh) {
+              const dir = targetMesh.position.clone().sub(m.mesh.position).normalize();
               m.vel.lerp(dir.multiplyScalar(285), dt * 6.8);
-              m.mesh.lookAt(m.target.mesh.position);
+              m.mesh.lookAt(targetMesh.position);
             }
             m.mesh.position.addScaledVector(m.vel, dt);
             spawnParticle(m.mesh.position, 0xfde68a, 0.5, 0.25);
@@ -2444,6 +2498,9 @@
               sfx.playRWRBeep(closestMissileDist < 110 ? 1580 : 1220);
             }
           }
+
+          // Seven modular Canyon Strike upgrades (bosses, weather, EMP, geysers, routes, tanker).
+          if (upgradeSystems) upgradeSystems.update(dt);
 
           // Pooled Particles update (no scene removal or GC churn)
           for (let i = 0; i < particles.length; i++) {
