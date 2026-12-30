@@ -270,6 +270,7 @@
       sunLight.shadow.mapSize.set(2048, 2048);
       sunLight.shadow.bias = -0.00018;
       sunLight.shadow.normalBias = 0.035;
+      sunLight.shadow.radius = 3;
       sunLight.shadow.camera.near = 10;
       sunLight.shadow.camera.far = 650;
       const sd = 140;
@@ -1020,7 +1021,7 @@
       const particles = [];
 
       const BOT_CALLSIGNS = ['VIPER-X', 'GHOST-9', 'REAPER', 'SHADOW', 'KESTREL', 'NOMAD'];
-      const MAX_PARTICLES = 220;
+      const MAX_PARTICLES = 320;
       const ENEMY_PLANES = ['felon', 'raptor', 'tomcat'];
       const ALLY_PLANES = ['raptor', 'tomcat', 'warthog'];
       let particleCursor = 0;
@@ -1468,6 +1469,7 @@
       function triggerGameOver(isVictory = false, reason = 'SIGNAL LOST') {
         if (gameState === STATE.GAMEOVER) return;
         gameState = STATE.GAMEOVER;
+        if (upgradeSystems) upgradeSystems.stop();
         sfx.updateEngine(0, false, false);
         releaseGunPointer();
         resetJoystick();
@@ -1641,6 +1643,7 @@
       document.getElementById('resume-btn').addEventListener('click', togglePause);
       document.getElementById('cam-btn').addEventListener('click', cycleCamera);
       document.getElementById('quit-btn').addEventListener('click', () => {
+        if (upgradeSystems) upgradeSystems.stop();
         pauseScreen.classList.add('hidden');
         hudEl.classList.add('hidden');
         cockpitOverlay.classList.add('hidden');
@@ -1651,6 +1654,7 @@
         gameState = STATE.MENU;
       });
       document.getElementById('go-menu-btn').addEventListener('click', () => {
+        if (upgradeSystems) upgradeSystems.stop();
         gameoverScreen.classList.add('hidden');
         hudEl.classList.add('hidden');
         cockpitOverlay.classList.add('hidden');
