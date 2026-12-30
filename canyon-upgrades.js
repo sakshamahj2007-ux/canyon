@@ -816,13 +816,44 @@
         }
       }
 
+      function getMissileTarget() {
+        const player = api.getPlayer();
+        if (S.dam && !S.dam.complete && Math.abs(player.position.z - S.dam.z) < 850) {
+          let best = null;
+          let bestDistance = Infinity;
+          for (const g of S.generators) {
+            if (!g.alive) continue;
+            const d = player.position.distanceTo(g.mesh.getWorldPosition(v1));
+            if (d < bestDistance) { bestDistance = d; best = g; }
+          }
+          if (best) return best;
+        }
+        if (S.carrier && S.carrier.spawned && !S.carrierAwarded) {
+          for (const e of S.carrier.engines) if (e.alive) return e;
+          return S.carrier;
+        }
+        return null;
+      }
+
+      function getTargetMesh(target) {
+        if (!target) return null;
+        if (S.generators.includes(target)) return target.alive ? target.mesh : null;
+        if (S.carrier && target === S.carrier) return S.carrierAwarded ? null : S.carrier.mesh;
+        if (S.carrier && S.carrier.engines.includes(target)) return target.alive ? target.mesh : null;
+        if (S.drones.includes(target)) return target.alive ? target.mesh : null;
+        return null;
+      }
+
       function stop() {
         if (S.hud) S.hud.classList.add('hidden');
         const canopy = document.getElementById('cockpit-overlay');
         if (canopy) canopy.style.filter = 'none';
       }
 
-      return { reset: reset, update: update, pulseEMP: pulseEMP, stop: stop };
+      return {
+        reset: reset, update: update, pulseEMP: pulseEMP, stop: stop,
+        getMissileTarget: getMissileTarget, getTargetMesh: getTargetMesh
+      };
     }
   };
 })();
