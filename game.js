@@ -1647,6 +1647,7 @@
       document.getElementById('cam-btn').addEventListener('click', cycleCamera);
       document.getElementById('quit-btn').addEventListener('click', () => {
         if (upgradeSystems) upgradeSystems.stop();
+        if (selectedWeatherKey !== currentWeatherKey) applyWeather(selectedWeatherKey);
         pauseScreen.classList.add('hidden');
         hudEl.classList.add('hidden');
         cockpitOverlay.classList.add('hidden');
@@ -1658,6 +1659,7 @@
       });
       document.getElementById('go-menu-btn').addEventListener('click', () => {
         if (upgradeSystems) upgradeSystems.stop();
+        if (selectedWeatherKey !== currentWeatherKey) applyWeather(selectedWeatherKey);
         gameoverScreen.classList.add('hidden');
         hudEl.classList.add('hidden');
         cockpitOverlay.classList.add('hidden');
