@@ -114,6 +114,9 @@
           }), 0, 0, 3.5);
           const coreMat = basic(0x67e8f9, { transparent: true, opacity: 0.92, blending: T.AdditiveBlending });
           const core = mesh(g, new T.SphereGeometry(4.2, 18, 14), coreMat, 0, 0, 4.4);
+          const genLight = new T.PointLight(0x22d3ee, 2.25, 92, 2);
+          genLight.position.set(0, 0, 6);
+          g.add(genLight);
           const blades = new T.Group();
           for (let k = 0; k < 4; k++) {
             const blade = mesh(blades, new T.BoxGeometry(1.5, 7.7, 0.7), standard(0xcbd5e1, { metalness: 0.86, roughness: 0.2 }), 0, 5.1, 0);
@@ -164,6 +167,9 @@
           mesh(eng, new T.CylinderGeometry(3.4, 4.1, 15, 18).rotateX(Math.PI / 2), standard(0x202b34, { metalness: 0.9, roughness: 0.22 }), 0, 0, 0);
           const ring = mesh(eng, new T.TorusGeometry(3.6, 0.6, 10, 28), basic(0x38bdf8, { transparent: true, opacity: 0.95, blending: T.AdditiveBlending }), 0, 0, 7);
           const plume = mesh(eng, new T.ConeGeometry(3.2, 11, 16, 1, true).rotateX(Math.PI / 2), basic(0x38bdf8, { transparent: true, opacity: 0.28, blending: T.AdditiveBlending, depthWrite: false }), 0, 0, 13);
+          const engineLight = new T.PointLight(0x38bdf8, 2.2, 88, 2);
+          engineLight.position.set(0, 0, 5);
+          eng.add(engineLight);
           eng.position.set(i === 0 ? -20 : 20, -1.6, 9);
           root.add(eng);
           engines.push({ mesh: eng, ring: ring, plume: plume, hp: 260, maxHp: 260, alive: true });
@@ -258,7 +264,7 @@
           addGlow(root, 0xfbbf24, x, 7, -72, 2.4);
         }
         scene.add(root);
-        S.slaloms.push({ mesh: root, rings: rings, lasers: lasers, flakTimer: 1.4 + idx, idx: idx });
+        S.slaloms.push({ mesh: root, rings: rings, lasers: lasers, flakTimer: 1.4 + idx, idx: idx, announced: false });
       }
 
       function buildTanker() {
@@ -275,6 +281,9 @@
           addGlow(root, 0x4ade80, x * 21, 0, 1, 5);
         }
         addGlow(root, 0x4ade80, 0, 1, -21, 5);
+        const tankerBeacon = new T.PointLight(0x4ade80, 2.0, 90, 2);
+        tankerBeacon.position.set(0, 1, -12);
+        root.add(tankerBeacon);
         scene.add(root);
         root.visible = false;
         S.tanker = { mesh: root, active: false, life: 18, progress: 0, phase: 0, startElapsed: 0 };
@@ -681,6 +690,12 @@
             q.rings.forEach(r => { r.passed = false; });
             q.lasers.forEach(l => { l.cooldown = 0; });
             q.flakTimer = 1.2;
+            q.announced = false;
+          }
+          const approachDistance = player.position.z - q.mesh.position.z;
+          if (!q.announced && approachDistance < 360 && approachDistance > 0) {
+            q.announced = true;
+            banner('SLALOM AHEAD • LEFT: DOUBLE NITRO / RIGHT: WIDE AA', 2600);
           }
           const islandWorld = q.mesh.localToWorld(v1.set(0, 54, -58));
           if (Math.abs(player.position.z - islandWorld.z) < 27 &&
