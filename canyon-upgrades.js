@@ -704,8 +704,9 @@
           for (const l of q.lasers) {
             l.cooldown = Math.max(0, l.cooldown - dt);
             const p = l.mesh.getWorldPosition(v2);
+            const laneWidth = l.beam ? 31 : 7;
             if (l.cooldown <= 0 && Math.abs(player.position.z - p.z) < 8 &&
-                Math.abs(player.position.x - p.x) < 7 && Math.abs(player.position.y - p.y) < 30) {
+                Math.abs(player.position.x - p.x) < laneWidth && Math.abs(player.position.y - p.y) < 30) {
               l.cooldown = 1.5;
               damagePlayer(13, 'SLALOM LASER STRIKE');
               banner('LASER BARRIER HIT');
