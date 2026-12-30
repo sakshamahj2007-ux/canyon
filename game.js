@@ -230,6 +230,7 @@
       let currentPlaneKey = 'raptor';
       let currentLiveryKey = 'teal';
       let currentWeatherKey = 'mist';
+      let selectedWeatherKey = 'mist';
       let currentQualityKey = 'ultra';
       let cameraMode = 0; // 0: Chase, 1: Wide Tactical, 2: Cockpit
 
@@ -247,7 +248,8 @@
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, QUALITY.extreme.dpr));
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.28;
+      renderer.toneMappingExposure = 1.32;
+      renderer.outputEncoding = THREE.sRGBEncoding;
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -266,6 +268,8 @@
       sunLight.position.set(160, 220, -180);
       sunLight.castShadow = true;
       sunLight.shadow.mapSize.set(2048, 2048);
+      sunLight.shadow.bias = -0.00018;
+      sunLight.shadow.normalBias = 0.035;
       sunLight.shadow.camera.near = 10;
       sunLight.shadow.camera.far = 650;
       const sd = 140;
@@ -968,6 +972,7 @@
 
       function applyWeather(key) {
         currentWeatherKey = key;
+        selectedWeatherKey = key;
         const w = WEATHER[key];
         scene.background.setHex(w.skyMid);
         scene.fog.color.setHex(w.fog);
@@ -1565,6 +1570,7 @@
         hudEl.classList.remove('hidden');
         cockpitOverlay.classList.toggle('hidden', cameraMode !== 2);
         gameState = STATE.PLAYING;
+        if (selectedWeatherKey !== currentWeatherKey) applyWeather(selectedWeatherKey);
         if (upgradeSystems) upgradeSystems.reset();
       }
 
