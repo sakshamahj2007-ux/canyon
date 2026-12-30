@@ -248,6 +248,10 @@
           addGlow(root, 0xfb4567, i === 0 ? -88 : -35, 50, -88, 4.2);
           lasers.push({ mesh: laser, cooldown: 0 });
         }
+        // A transverse energy beam makes the inside line a genuine high-skill route.
+        const crossBeam = mesh(root, new T.BoxGeometry(58, 2.4, 2.4), laserMat, -61, 49, -122);
+        addGlow(root, 0xfb4567, -61, 49, -122, 4.8);
+        lasers.push({ mesh: crossBeam, cooldown: 0, beam: true });
         // Small warning beacons make the route readable at speed.
         for (const x of [-101, -22, 42, 91]) {
           const beacon = mesh(root, new T.CylinderGeometry(0.55, 0.55, 5, 8), basic(0xfde68a), x, 4, -72);
@@ -725,8 +729,8 @@
           t.active = true; t.life = 19; t.progress = 0; t.phase = elapsed * 0.42;
           t.startElapsed = elapsed;
           t.mesh.visible = true;
-          t.baseX = player.position.x + 7;
-          t.baseY = player.position.y + 7;
+          t.baseX = player.position.x + 18;
+          t.baseY = player.position.y + 14;
           t.mesh.position.set(t.baseX, t.baseY, player.position.z - 48);
           S.tankerShown = false;
           banner('RESCUE TANKER INBOUND • FORM UP BEHIND IT', 2600);
