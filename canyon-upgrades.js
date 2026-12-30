@@ -47,6 +47,16 @@
       function banner(text, ms) {
         api.showBanner(api.bonusBanner, text, ms || 1900);
       }
+      function damagePlayer(amount, reason) {
+        const nextHull = api.getHull() - amount;
+        api.setHull(nextHull);
+        api.flashDamage();
+        if (nextHull <= 0) {
+          api.triggerGameOver(false, reason || 'AIRFRAME DESTROYED');
+          return true;
+        }
+        return false;
+      }
       function makeBossHud() {
         if (S.hud) return;
         const el = document.createElement('div');
@@ -165,6 +175,7 @@
           gun.position.set(i * 7, -8, -7);
           root.add(gun);
         }
+        root.visible = false;
         scene.add(root);
         S.carrier = { mesh: root, hull: 760, maxHull: 760, engines: engines, fire: 2, spawned: false };
 
@@ -174,6 +185,7 @@
           mesh(drone, new T.BoxGeometry(10, 0.7, 2.5), standard(0x53616d), 0, 0, 0);
           mesh(drone, new T.SphereGeometry(1.1, 12, 8), basic(0xfb7185), 0, 0.1, -2.2);
           addGlow(drone, 0xfb7185, 0, 0.1, -2.2, 3);
+          drone.visible = false;
           scene.add(drone);
           S.drones.push({ mesh: drone, hp: 115, maxHp: 115, phase: i * Math.PI / 2, alive: true });
         }
@@ -326,10 +338,10 @@
       }
 
       function updateWeather(dt, elapsed) {
-        if (S.weatherStage === 0 && elapsed >= 16) {
+        if (S.weatherStage === 0 && elapsed >= 9) {
           S.weatherStage = 1;
           transitionWeather('dusk');
-        } else if (S.weatherStage === 1 && elapsed >= 38) {
+        } else if (S.weatherStage === 1 && elapsed >= 22) {
           S.weatherStage = 2;
           transitionWeather('storm');
         }
@@ -545,6 +557,7 @@
         if (!c.spawned) {
           c.spawned = true;
           banner('AWACS: ARMORED CARRIER INBOUND • DESTROY THE ENGINES', 3000);
+          S.drones.forEach(d => { if (d.alive) d.mesh.visible = true; });
         }
         const root = c.mesh;
         root.visible = true;
@@ -594,8 +607,7 @@
           f.mesh.rotation.z += dt * 4;
           f.mesh.scale.setScalar(0.9 + Math.sin(f.phase) * 0.12);
           if (f.mesh.position.distanceTo(player.position) < 6.8) {
-            api.setHull(api.getHull() - api.getDiff().enemyDamage * 0.75);
-            api.flashDamage();
+            damagePlayer(api.getDiff().enemyDamage * 0.75, 'ANTI-AIR FLAK');
             api.spawnExplosion(f.mesh.position.clone(), false);
             banner('ANTI-AIR FLAK IMPACT');
             dispose(f.mesh); S.flak.splice(i, 1);
@@ -670,8 +682,7 @@
           if (Math.abs(player.position.z - islandWorld.z) < 27 &&
               Math.abs(player.position.x - islandWorld.x) < 31 && player.position.y < 122) {
             player.position.x += player.position.x < 0 ? -21 : 21;
-            api.setHull(api.getHull() - 17);
-            api.flashDamage();
+            damagePlayer(17, 'MONOLITH COLLISION');
             banner('MONOLITH CLOSE PASS • BREAK LEFT OR RIGHT');
           }
           for (const r of q.rings) {
@@ -692,8 +703,7 @@
             if (l.cooldown <= 0 && Math.abs(player.position.z - p.z) < 8 &&
                 Math.abs(player.position.x - p.x) < 7 && Math.abs(player.position.y - p.y) < 30) {
               l.cooldown = 1.5;
-              api.setHull(api.getHull() - 13);
-              api.flashDamage();
+              damagePlayer(13, 'SLALOM LASER STRIKE');
               banner('LASER BARRIER HIT');
             }
           }
@@ -715,7 +725,9 @@
           t.active = true; t.life = 19; t.progress = 0; t.phase = elapsed * 0.42;
           t.startElapsed = elapsed;
           t.mesh.visible = true;
-          t.mesh.position.set(player.position.x + 7, player.position.y + 7, player.position.z - 48);
+          t.baseX = player.position.x + 7;
+          t.baseY = player.position.y + 7;
+          t.mesh.position.set(t.baseX, t.baseY, player.position.z - 48);
           S.tankerShown = false;
           banner('RESCUE TANKER INBOUND • FORM UP BEHIND IT', 2600);
         }
@@ -723,8 +735,8 @@
         t.life -= dt;
         // Match cruise speed while making small independent course corrections.
         t.mesh.position.z -= api.getSpeed() * dt;
-        t.mesh.position.x += Math.sin(elapsed * 0.62 + t.phase) * 3.6 * dt;
-        t.mesh.position.y = T.MathUtils.clamp(player.position.y + 7 + Math.sin(elapsed * 0.9) * 2.2, 25, 154);
+        t.mesh.position.x = t.baseX + Math.sin(elapsed * 0.62 + t.phase) * 8;
+        t.mesh.position.y = T.MathUtils.clamp(t.baseY + Math.sin(elapsed * 0.9) * 2.2, 25, 154);
         t.mesh.rotation.z = Math.cos(elapsed * 0.62 + t.phase) * 0.035;
         const dx = Math.abs(player.position.x - t.mesh.position.x);
         const dy = Math.abs(player.position.y - t.mesh.position.y);
