@@ -71,14 +71,30 @@
       </div>
     </div>
 
-    <!-- Bottom Hero Launch + Compact Controls -->
-    <div class="w-full max-w-5xl flex flex-col items-center gap-3 pointer-events-auto">
+    <!-- Front-screen flight controls guide -->
+    <div class="w-full max-w-5xl flex flex-col items-center gap-2.5 pointer-events-auto">
+      <div class="w-full hud-panel rounded-xl border border-teal-400/30 px-3 py-2.5 sm:px-4 sm:py-3">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="mono text-[10px] sm:text-xs tracking-[0.2em] text-teal-300 font-bold uppercase">Flight Controls</div>
+          <div class="mono text-[9px] text-slate-400 uppercase">Keyboard &amp; wingman commands</div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5">
+          <div class="rounded-lg bg-slate-950/75 border border-slate-700/70 px-2 py-1.5"><div class="mono text-[10px] font-bold text-teal-300">W A S D / ↑ ↓ ← →</div><div class="text-[10px] text-slate-200">Steer aircraft</div></div>
+          <div class="rounded-lg bg-slate-950/75 border border-slate-700/70 px-2 py-1.5"><div class="mono text-[10px] font-bold text-teal-300">SPACE</div><div class="text-[10px] text-slate-200">Fire guns</div></div>
+          <div class="rounded-lg bg-slate-950/75 border border-slate-700/70 px-2 py-1.5"><div class="mono text-[10px] font-bold text-orange-300">F</div><div class="text-[10px] text-slate-200">Launch missile</div></div>
+          <div class="rounded-lg bg-slate-950/75 border border-slate-700/70 px-2 py-1.5"><div class="mono text-[10px] font-bold text-yellow-300">Q / E</div><div class="text-[10px] text-slate-200">Deploy flares</div></div>
+          <div class="rounded-lg bg-slate-950/75 border border-slate-700/70 px-2 py-1.5"><div class="mono text-[10px] font-bold text-sky-300">SHIFT</div><div class="text-[10px] text-slate-200">Nitro boost</div></div>
+          <div class="rounded-lg bg-slate-950/75 border border-slate-700/70 px-2 py-1.5"><div class="mono text-[10px] font-bold text-fuchsia-300">X</div><div class="text-[10px] text-slate-200">Engine rev</div></div>
+          <div class="rounded-lg bg-slate-950/75 border border-slate-700/70 px-2 py-1.5"><div class="mono text-[10px] font-bold text-fuchsia-300">U</div><div class="text-[10px] text-slate-200">180° flip</div></div>
+          <div class="rounded-lg bg-slate-950/75 border border-slate-700/70 px-2 py-1.5"><div class="mono text-[10px] font-bold text-sky-200">C</div><div class="text-[10px] text-slate-200">Change camera</div></div>
+          <div class="rounded-lg bg-slate-950/75 border border-slate-700/70 px-2 py-1.5"><div class="mono text-[10px] font-bold text-amber-300">P</div><div class="text-[10px] text-slate-200">Pause game</div></div>
+          <div class="rounded-lg bg-slate-950/75 border border-slate-700/70 px-2 py-1.5"><div class="mono text-[10px] font-bold text-emerald-300">1 / 2 / 3</div><div class="text-[10px] text-slate-200">Attack / Cover / Regroup</div></div>
+        </div>
+        <div class="mt-2 text-center text-[9px] sm:text-[10px] text-slate-400">Touchscreen: use the on-screen joystick to steer and the HUD action buttons to fight.</div>
+      </div>
       <button id="launch-btn" class="btn-launch interactive-btn px-12 py-3.5 rounded-xl font-extrabold tracking-[0.24em] text-slate-950 uppercase text-base sm:text-lg transition">
         LAUNCH SORTIE
       </button>
-      <div class="mono text-[10px] text-slate-200/90 bg-slate-950/75 px-3.5 py-2 rounded-xl border border-slate-700/75 text-center">
-        <span class="text-teal-300">WASD/Arrows</span> Steer • <span class="text-teal-300">Space</span> Gun • <span class="text-orange-300">F</span> Missile • <span class="text-yellow-300">Q/E</span> Flare • <span class="text-sky-300">Shift</span> Nitro • <span class="text-fuchsia-300">X</span> Rev • <span class="text-fuchsia-300">U</span> Flip • <span class="text-sky-200">C</span> Cam • <span class="text-amber-300">P</span> Pause
-      </div>
     </div>
   </div>
 
