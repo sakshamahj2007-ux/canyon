@@ -6,25 +6,24 @@
   <title>Canyon Strike — 3D Fighter Combat</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body class="text-white">
   <!-- WebGL Game Canvas -->
   <canvas id="game-canvas"></canvas>
 
-  <!-- Screen Effects -->
+  <!-- Full-Screen VFX Overlays -->
   <div id="speed-lines" class="fixed inset-0 z-10"></div>
+  <div id="steam-mist" class="fixed inset-0 z-10"></div>
   <div id="damage-flash" class="fixed inset-0 z-10"></div>
   <div id="hit-marker"></div>
 
   <!-- 1st-Person Cockpit Canopy Overlay -->
   <div id="cockpit-overlay" class="fixed inset-0 hidden">
     <svg class="w-full h-full" viewBox="0 0 1200 700" preserveAspectRatio="none">
-      <!-- Canopy Struts -->
       <path d="M 0 0 L 210 0 L 140 700 L 0 700 Z" fill="rgba(4,9,18,0.52)" stroke="rgba(45,212,191,0.35)" stroke-width="2" />
       <path d="M 1200 0 L 990 0 L 1060 700 L 1200 700 Z" fill="rgba(4,9,18,0.52)" stroke="rgba(45,212,191,0.35)" stroke-width="2" />
       <path d="M 180 700 Q 600 560 1020 700" fill="rgba(4,9,18,0.88)" stroke="rgba(56,189,248,0.5)" stroke-width="2" />
-      <!-- HUD Glass Pitch Ladder -->
       <g stroke="rgba(45,212,191,0.55)" stroke-width="1.5" fill="none">
         <line x1="510" y1="260" x2="555" y2="260" />
         <line x1="645" y1="260" x2="690" y2="260" />
@@ -37,60 +36,83 @@
     <div id="cockpit-heading" class="mono text-[11px] text-teal-300 bg-slate-950/60 border border-teal-400/40 px-3 py-0.5 rounded fixed top-20 left-1/2 -translate-x-1/2">HDG 000°</div>
   </div>
 
-  <!-- Cinematic Loading Screen -->
-  <div id="loading-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-950/95 backdrop-blur-md transition-opacity duration-500">
-    <div class="text-[11px] sm:text-xs tracking-[0.42em] text-teal-300 uppercase mb-2 animate-pulse">Initializing Tactical Airframe</div>
+  <!-- Fast Boot Screen -->
+  <div id="loading-screen" style="position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#040911;" class="transition-opacity duration-300">
+    <div class="text-[11px] sm:text-xs tracking-[0.42em] text-teal-300 uppercase mb-2 animate-pulse">Initializing Tactical Engine</div>
     <h1 class="text-4xl sm:text-6xl font-extrabold tracking-[0.2em] text-white drop-shadow-[0_0_32px_rgba(45,212,191,0.7)] text-center px-4">
       CANYON <span class="text-transparent bg-clip-text bg-gradient-to-r from-teal-300 via-sky-400 to-orange-400">STRIKE</span>
     </h1>
-    <div class="mt-6 w-64 sm:w-80 h-2 rounded-full bg-slate-800 border border-teal-400/45 overflow-hidden">
-      <div id="loading-bar" class="h-full bg-gradient-to-r from-sky-400 via-teal-300 to-orange-400 transition-all duration-200" style="width: 14%"></div>
+    <div class="mt-5 w-60 h-1.5 rounded-full bg-slate-800 border border-teal-400/40 overflow-hidden">
+      <div id="loading-bar" class="h-full bg-gradient-to-r from-sky-400 via-teal-300 to-orange-400 transition-all duration-150" style="width: 35%"></div>
     </div>
-    <div id="loading-status" class="mono text-[10px] sm:text-[11px] text-teal-200/85 mt-2 tracking-widest uppercase">Compiling GLSL Sky &amp; River Shaders...</div>
-    <button id="skip-loading-btn" class="interactive-btn mt-5 px-4 py-1.5 rounded-lg border border-teal-400/45 bg-slate-900/80 mono text-[10px] text-teal-200 hover:bg-teal-500/20 transition">
-      SKIP INTRO
+    <div id="loading-status" class="mono text-[10px] text-teal-200/85 mt-2 tracking-widest uppercase">Building Canyon &amp; Arena...</div>
+    <button id="skip-loading-btn" class="interactive-btn mt-4 px-4 py-1.5 rounded-lg border border-teal-400/45 bg-slate-900/80 mono text-[10px] text-teal-200 hover:bg-teal-500/20 transition">
+      ENTER
     </button>
   </div>
 
   <!-- Clean Minimal Main Menu / Front Screen -->
-  <div id="start-screen" class="fixed inset-0 z-20 flex flex-col items-center justify-between p-4 sm:p-6 pointer-events-none">
+  <div id="start-screen" class="fixed inset-0 z-20 flex flex-col items-center justify-between p-4 sm:p-6 pointer-events-none" style="padding-top:calc(1rem + env(safe-area-inset-top,0px));padding-bottom:calc(1rem + env(safe-area-inset-bottom,0px));">
     <!-- Top Title Header -->
     <div class="w-full max-w-6xl flex items-start justify-between gap-2">
       <div>
-        <div class="text-[10px] tracking-[0.35em] text-teal-300 uppercase font-semibold drop-shadow">3D River Karst Air Combat</div>
-        <h1 class="text-2xl sm:text-5xl font-extrabold tracking-[0.16em] text-white drop-shadow-[0_6px_22px_rgba(0,0,0,0.85)]">
+        <div class="text-[10px] tracking-[0.35em] text-teal-200 uppercase font-semibold drop-shadow">3D River Karst Air Combat</div>
+        <h1 class="text-2xl sm:text-5xl font-extrabold tracking-[0.16em] text-white drop-shadow-[0_6px_22px_rgba(0,0,0,0.8)]">
           CANYON <span class="text-transparent bg-clip-text bg-gradient-to-r from-teal-300 via-sky-300 to-orange-400">STRIKE</span>
         </h1>
       </div>
       <div class="flex flex-col sm:flex-row items-end sm:items-center gap-2 pointer-events-auto">
         <span class="mono text-[10px] px-2.5 py-1 rounded-full bg-slate-950/75 border border-teal-400/35 text-teal-200" id="best-time-badge">BEST: --:--</span>
         <span class="mono text-[10px] px-2.5 py-1 rounded-full bg-slate-950/75 border border-amber-400/35 text-amber-200" id="menu-status-chip">FINISH • MEDIUM</span>
-        <button id="open-options-btn" class="hud-panel interactive-btn rounded-xl px-3.5 py-1.5 mono text-[10px] sm:text-xs font-bold text-teal-200 hover:bg-teal-500/20 transition">
+        <button id="open-options-btn" class="hud-panel interactive-btn min-h-[40px] rounded-xl px-3.5 py-1.5 mono text-[10px] sm:text-xs font-bold text-teal-200 hover:bg-teal-500/20 transition">
           ⚙ OPTIONS / HANGAR
         </button>
       </div>
     </div>
 
-    <!-- Front-screen flight controls guide -->
+    <!-- Bottom Full Controls Panel + Hero Launch -->
     <div class="w-full max-w-5xl flex flex-col items-center gap-2.5 pointer-events-auto">
-      <div class="w-full hud-panel rounded-xl border border-teal-400/30 px-3 py-2.5 sm:px-4 sm:py-3">
-        <div class="flex items-center justify-between gap-2 mb-2">
-          <div class="mono text-[10px] sm:text-xs tracking-[0.2em] text-teal-300 font-bold uppercase">Flight Controls</div>
-          <div class="mono text-[9px] text-slate-400 uppercase">Keyboard &amp; wingman commands</div>
+      <div id="controls-panel" class="w-full hud-panel rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3 max-h-[42vh] sm:max-h-none overflow-y-auto">
+        <div class="flex items-center justify-between gap-2 border-b border-teal-400/25 pb-1.5 mb-2">
+          <div class="mono text-[10px] sm:text-[11px] font-bold tracking-[0.22em] text-teal-300 uppercase">Flight &amp; Combat Controls</div>
+          <div class="mono text-[9px] text-slate-300/90">Modes in Options / Hangar</div>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5">
-          <div class="rounded-lg bg-slate-950/75 border border-slate-700/70 px-2 py-1.5"><div class="mono text-[10px] font-bold text-teal-300">W A S D / ↑ ↓ ← →</div><div class="text-[10px] text-slate-200">Steer aircraft</div></div>
-          <div class="rounded-lg bg-slate-950/75 border border-slate-700/70 px-2 py-1.5"><div class="mono text-[10px] font-bold text-teal-300">SPACE</div><div class="text-[10px] text-slate-200">Fire guns</div></div>
-          <div class="rounded-lg bg-slate-950/75 border border-slate-700/70 px-2 py-1.5"><div class="mono text-[10px] font-bold text-orange-300">F</div><div class="text-[10px] text-slate-200">Launch missile</div></div>
-          <div class="rounded-lg bg-slate-950/75 border border-slate-700/70 px-2 py-1.5"><div class="mono text-[10px] font-bold text-yellow-300">Q / E</div><div class="text-[10px] text-slate-200">Deploy flares</div></div>
-          <div class="rounded-lg bg-slate-950/75 border border-slate-700/70 px-2 py-1.5"><div class="mono text-[10px] font-bold text-sky-300">SHIFT</div><div class="text-[10px] text-slate-200">Nitro boost</div></div>
-          <div class="rounded-lg bg-slate-950/75 border border-slate-700/70 px-2 py-1.5"><div class="mono text-[10px] font-bold text-fuchsia-300">X</div><div class="text-[10px] text-slate-200">Engine rev</div></div>
-          <div class="rounded-lg bg-slate-950/75 border border-slate-700/70 px-2 py-1.5"><div class="mono text-[10px] font-bold text-fuchsia-300">U</div><div class="text-[10px] text-slate-200">180° flip</div></div>
-          <div class="rounded-lg bg-slate-950/75 border border-slate-700/70 px-2 py-1.5"><div class="mono text-[10px] font-bold text-sky-200">C</div><div class="text-[10px] text-slate-200">Change camera</div></div>
-          <div class="rounded-lg bg-slate-950/75 border border-slate-700/70 px-2 py-1.5"><div class="mono text-[10px] font-bold text-amber-300">P</div><div class="text-[10px] text-slate-200">Pause game</div></div>
-          <div class="rounded-lg bg-slate-950/75 border border-slate-700/70 px-2 py-1.5"><div class="mono text-[10px] font-bold text-emerald-300">1 / 2 / 3</div><div class="text-[10px] text-slate-200">Attack / Cover / Regroup</div></div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-x-3 gap-y-2.5 text-[10px]">
+          <!-- Flight Steering -->
+          <div class="flex flex-col gap-1">
+            <div class="mono text-[9px] tracking-widest text-teal-300/90 uppercase font-bold">Flight</div>
+            <div class="flex items-center justify-between gap-1.5"><span class="flex items-center gap-1 flex-wrap"><kbd class="ctrl-kbd text-teal-200">W</kbd><kbd class="ctrl-kbd text-teal-200">↑</kbd></span><span class="text-slate-200 text-right">Pitch Up</span></div>
+            <div class="flex items-center justify-between gap-1.5"><span class="flex items-center gap-1 flex-wrap"><kbd class="ctrl-kbd text-teal-200">S</kbd><kbd class="ctrl-kbd text-teal-200">↓</kbd></span><span class="text-slate-200 text-right">Pitch Down</span></div>
+            <div class="flex items-center justify-between gap-1.5"><span class="flex items-center gap-1 flex-wrap"><kbd class="ctrl-kbd text-teal-200">A</kbd><kbd class="ctrl-kbd text-teal-200">←</kbd></span><span class="text-slate-200 text-right">Turn Left</span></div>
+            <div class="flex items-center justify-between gap-1.5"><span class="flex items-center gap-1 flex-wrap"><kbd class="ctrl-kbd text-teal-200">D</kbd><kbd class="ctrl-kbd text-teal-200">→</kbd></span><span class="text-slate-200 text-right">Turn Right</span></div>
+            <div class="flex items-center justify-between gap-1.5"><kbd class="ctrl-kbd text-teal-300">JOYSTICK</kbd><span class="text-slate-300 text-right">Touch Steer</span></div>
+          </div>
+
+          <!-- Weapons & Countermeasures -->
+          <div class="flex flex-col gap-1">
+            <div class="mono text-[9px] tracking-widest text-orange-300/90 uppercase font-bold">Weapons</div>
+            <div class="flex items-center justify-between gap-1.5"><span class="flex items-center gap-1 flex-wrap"><kbd class="ctrl-kbd text-teal-200">Space</kbd><kbd class="ctrl-kbd text-teal-300">GUN</kbd></span><span class="text-slate-200 text-right">Fire (Hold)</span></div>
+            <div class="flex items-center justify-between gap-1.5"><span class="flex items-center gap-1 flex-wrap"><kbd class="ctrl-kbd text-orange-300">F</kbd><kbd class="ctrl-kbd text-orange-300">MSL</kbd></span><span class="text-slate-200 text-right">Missile Lock</span></div>
+            <div class="flex items-center justify-between gap-1.5"><span class="flex items-center gap-1 flex-wrap"><kbd class="ctrl-kbd text-yellow-200">Q/E</kbd><kbd class="ctrl-kbd text-yellow-300">FLARE</kbd></span><span class="text-slate-200 text-right">Deploy Flares</span></div>
+          </div>
+
+          <!-- Maneuvers & Thrust -->
+          <div class="flex flex-col gap-1">
+            <div class="mono text-[9px] tracking-widest text-fuchsia-300/90 uppercase font-bold">Maneuvers</div>
+            <div class="flex items-center justify-between gap-1.5"><span class="flex items-center gap-1 flex-wrap"><kbd class="ctrl-kbd text-sky-300">Shift</kbd><kbd class="ctrl-kbd text-sky-300">NITRO</kbd></span><span class="text-slate-200 text-right">Boost + EMP</span></div>
+            <div class="flex items-center justify-between gap-1.5"><span class="flex items-center gap-1 flex-wrap"><kbd class="ctrl-kbd text-fuchsia-300">X</kbd><kbd class="ctrl-kbd text-fuchsia-300">REV</kbd></span><span class="text-slate-200 text-right">Reverse Thrust</span></div>
+            <div class="flex items-center justify-between gap-1.5"><span class="flex items-center gap-1 flex-wrap"><kbd class="ctrl-kbd text-purple-300">U</kbd><kbd class="ctrl-kbd text-purple-300">180°</kbd></span><span class="text-slate-200 text-right">Flip Reversal</span></div>
+          </div>
+
+          <!-- View, System & 5v5 Squad -->
+          <div class="flex flex-col gap-1">
+            <div class="mono text-[9px] tracking-widest text-sky-300/90 uppercase font-bold">System &amp; 5v5</div>
+            <div class="flex items-center justify-between gap-1.5"><span class="flex items-center gap-1 flex-wrap"><kbd class="ctrl-kbd text-sky-200">C</kbd><kbd class="ctrl-kbd text-sky-200">CAM</kbd></span><span class="text-slate-200 text-right">Cycle Camera</span></div>
+            <div class="flex items-center justify-between gap-1.5"><span class="flex items-center gap-1 flex-wrap"><kbd class="ctrl-kbd text-amber-300">P</kbd><kbd class="ctrl-kbd text-amber-300">Esc</kbd><kbd class="ctrl-kbd text-amber-300">❚❚</kbd></span><span class="text-slate-200 text-right">Pause / Close</span></div>
+            <div class="flex items-center justify-between gap-1.5"><kbd class="ctrl-kbd text-teal-200">SFX</kbd><span class="text-slate-200 text-right">Mute / Unmute</span></div>
+            <div class="flex items-center justify-between gap-1.5"><span class="flex items-center gap-1 flex-wrap"><kbd class="ctrl-kbd text-emerald-300">1</kbd><kbd class="ctrl-kbd text-emerald-300">2</kbd><kbd class="ctrl-kbd text-emerald-300">3</kbd></span><span class="text-slate-200 text-right">5v5: Atk / Cov / Rgrp</span></div>
+          </div>
         </div>
-        <div class="mt-2 text-center text-[9px] sm:text-[10px] text-slate-400">Touchscreen: use the on-screen joystick to steer and the HUD action buttons to fight.</div>
       </div>
       <button id="launch-btn" class="btn-launch interactive-btn px-12 py-3.5 rounded-xl font-extrabold tracking-[0.24em] text-slate-950 uppercase text-base sm:text-lg transition">
         LAUNCH SORTIE
@@ -98,26 +120,25 @@
     </div>
   </div>
 
-  <!-- Slide-Out Options / Hangar Drawer -->
+  <!-- Slide-Out Options / Hangar Drawer (No 360° mode, No Graphics toggle) -->
   <aside id="options-drawer" class="fixed top-0 right-0 bottom-0 z-40 w-full max-w-sm bg-slate-950/94 border-l border-teal-400/35 backdrop-blur-xl p-5 flex flex-col gap-3 overflow-y-auto shadow-2xl">
     <div class="flex items-center justify-between border-b border-teal-400/25 pb-3">
       <div>
         <div class="mono text-[9px] tracking-[0.3em] text-teal-300 uppercase">Tactical Hangar</div>
         <h2 class="text-lg font-extrabold tracking-wider text-white">OPTIONS &amp; LOADOUT</h2>
       </div>
-      <button id="close-options-btn" class="interactive-btn px-3 py-1.5 rounded-lg border border-slate-600 bg-slate-900 mono text-[10px] font-bold text-slate-200 hover:bg-slate-800 transition">
+      <button id="close-options-btn" class="interactive-btn min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-600 bg-slate-900 mono text-[10px] font-bold text-slate-200 hover:bg-slate-800 transition">
         ✕ CLOSE
       </button>
     </div>
 
-    <!-- 01 Mode -->
+    <!-- 01 Mode (FINISH, ENDLESS, 5v5 ONLY) -->
     <div class="rounded-xl p-3 bg-slate-950/60 border border-teal-400/25">
       <div class="mono text-[10px] tracking-widest text-teal-300 mb-2 uppercase">01 • Mode</div>
-      <div class="grid grid-cols-4 gap-1.5">
-        <button data-mode="finish" class="mode-btn py-2 rounded-lg mono text-[10px] font-bold bg-teal-500/30 border border-teal-300 text-white">FINISH</button>
-        <button data-mode="battle360" class="mode-btn py-2 rounded-lg mono text-[10px] font-bold bg-slate-900/70 border border-slate-700 text-slate-300">360°</button>
-        <button data-mode="endless" class="mode-btn py-2 rounded-lg mono text-[10px] font-bold bg-slate-900/70 border border-slate-700 text-slate-300">ENDLESS</button>
-        <button data-mode="5v5" class="mode-btn py-2 rounded-lg mono text-[10px] font-bold bg-slate-900/70 border border-slate-700 text-slate-300">5v5</button>
+      <div class="grid grid-cols-3 gap-1.5">
+        <button data-mode="finish" class="mode-btn interactive-btn py-2.5 rounded-lg mono text-[10px] font-bold bg-teal-500/30 border border-teal-300 text-white">FINISH</button>
+        <button data-mode="endless" class="mode-btn interactive-btn py-2.5 rounded-lg mono text-[10px] font-bold bg-slate-900/70 border border-slate-700 text-slate-300">ENDLESS</button>
+        <button data-mode="5v5" class="mode-btn interactive-btn py-2.5 rounded-lg mono text-[10px] font-bold bg-slate-900/70 border border-slate-700 text-slate-300">5v5 ARENA</button>
       </div>
     </div>
 
@@ -125,21 +146,21 @@
     <div class="rounded-xl p-3 bg-slate-950/60 border border-amber-400/25">
       <div class="mono text-[10px] tracking-widest text-amber-300 mb-2 uppercase">02 • Difficulty</div>
       <div class="grid grid-cols-3 gap-1.5">
-        <button data-diff="easy" class="diff-btn py-2 rounded-lg mono text-[10px] font-bold bg-slate-900/70 border border-slate-700 text-slate-300">EASY</button>
-        <button data-diff="medium" class="diff-btn py-2 rounded-lg mono text-[10px] font-bold bg-amber-500/30 border border-amber-300 text-white">MEDIUM</button>
-        <button data-diff="hard" class="diff-btn py-2 rounded-lg mono text-[10px] font-bold bg-slate-900/70 border border-slate-700 text-slate-300">HARD</button>
+        <button data-diff="easy" class="diff-btn interactive-btn py-2.5 rounded-lg mono text-[10px] font-bold bg-slate-900/70 border border-slate-700 text-slate-300">EASY</button>
+        <button data-diff="medium" class="diff-btn interactive-btn py-2.5 rounded-lg mono text-[10px] font-bold bg-amber-500/30 border border-amber-300 text-white">MEDIUM</button>
+        <button data-diff="hard" class="diff-btn interactive-btn py-2.5 rounded-lg mono text-[10px] font-bold bg-slate-900/70 border border-slate-700 text-slate-300">HARD</button>
       </div>
     </div>
 
-    <!-- 03 Aircraft Class (5 Unique Airframes) -->
+    <!-- 03 Aircraft Class (5 Unique Extruded Airframes) -->
     <div class="rounded-xl p-3 bg-slate-950/60 border border-cyan-400/25">
       <div class="mono text-[10px] tracking-widest text-cyan-300 mb-2 uppercase">03 • Aircraft (5 Jets)</div>
       <div class="grid grid-cols-5 gap-1">
-        <button data-plane="raptor" class="plane-btn py-2 rounded-lg mono text-[9px] font-bold bg-cyan-500/35 border border-cyan-300 text-white">F-22</button>
-        <button data-plane="felon" class="plane-btn py-2 rounded-lg mono text-[9px] font-bold bg-slate-900/70 border border-slate-700 text-slate-300">SU-57</button>
-        <button data-plane="blackbird" class="plane-btn py-2 rounded-lg mono text-[9px] font-bold bg-slate-900/70 border border-slate-700 text-slate-300">SR-71</button>
-        <button data-plane="warthog" class="plane-btn py-2 rounded-lg mono text-[9px] font-bold bg-slate-900/70 border border-slate-700 text-slate-300">A-10</button>
-        <button data-plane="tomcat" class="plane-btn py-2 rounded-lg mono text-[9px] font-bold bg-slate-900/70 border border-slate-700 text-slate-300">F-14</button>
+        <button data-plane="raptor" class="plane-btn interactive-btn py-2.5 rounded-lg mono text-[9px] font-bold bg-cyan-500/35 border border-cyan-300 text-white">F-22</button>
+        <button data-plane="felon" class="plane-btn interactive-btn py-2.5 rounded-lg mono text-[9px] font-bold bg-slate-900/70 border border-slate-700 text-slate-300">SU-57</button>
+        <button data-plane="blackbird" class="plane-btn interactive-btn py-2.5 rounded-lg mono text-[9px] font-bold bg-slate-900/70 border border-slate-700 text-slate-300">SR-71</button>
+        <button data-plane="warthog" class="plane-btn interactive-btn py-2.5 rounded-lg mono text-[9px] font-bold bg-slate-900/70 border border-slate-700 text-slate-300">A-10</button>
+        <button data-plane="tomcat" class="plane-btn interactive-btn py-2.5 rounded-lg mono text-[9px] font-bold bg-slate-900/70 border border-slate-700 text-slate-300">F-14</button>
       </div>
       <div id="plane-stats-bar" class="mono text-[9px] text-slate-300 mt-2 flex justify-between px-1">
         <span>SPD <b class="text-sky-300">122</b></span>
@@ -153,10 +174,10 @@
     <div class="rounded-xl p-3 bg-slate-950/60 border border-sky-400/25">
       <div class="mono text-[10px] tracking-widest text-sky-300 mb-2 uppercase">04 • Jet Paint</div>
       <div class="grid grid-cols-4 gap-1.5">
-        <button data-livery="teal" class="livery-btn py-2 rounded-lg mono text-[10px] font-bold bg-cyan-500/30 border border-cyan-300 text-white">TEAL</button>
-        <button data-livery="viper" class="livery-btn py-2 rounded-lg mono text-[10px] font-bold bg-slate-900/70 border border-slate-700 text-slate-300">VIPER</button>
-        <button data-livery="stealth" class="livery-btn py-2 rounded-lg mono text-[10px] font-bold bg-slate-900/70 border border-slate-700 text-slate-300">DARK</button>
-        <button data-livery="arctic" class="livery-btn py-2 rounded-lg mono text-[10px] font-bold bg-slate-900/70 border border-slate-700 text-slate-300">ICE</button>
+        <button data-livery="teal" class="livery-btn interactive-btn py-2.5 rounded-lg mono text-[10px] font-bold bg-cyan-500/30 border border-cyan-300 text-white">TEAL</button>
+        <button data-livery="viper" class="livery-btn interactive-btn py-2.5 rounded-lg mono text-[10px] font-bold bg-slate-900/70 border border-slate-700 text-slate-300">VIPER</button>
+        <button data-livery="stealth" class="livery-btn interactive-btn py-2.5 rounded-lg mono text-[10px] font-bold bg-slate-900/70 border border-slate-700 text-slate-300">DARK</button>
+        <button data-livery="arctic" class="livery-btn interactive-btn py-2.5 rounded-lg mono text-[10px] font-bold bg-slate-900/70 border border-slate-700 text-slate-300">ICE</button>
       </div>
     </div>
 
@@ -164,24 +185,24 @@
     <div class="rounded-xl p-3 bg-slate-950/60 border border-violet-400/25">
       <div class="mono text-[10px] tracking-widest text-violet-300 mb-2 uppercase">05 • Weather</div>
       <div class="grid grid-cols-4 gap-1.5">
-        <button data-weather="mist" class="weather-btn py-2 rounded-lg mono text-[10px] font-bold bg-emerald-500/30 border border-emerald-300 text-white">MIST</button>
-        <button data-weather="storm" class="weather-btn py-2 rounded-lg mono text-[10px] font-bold bg-slate-900/70 border border-slate-700 text-slate-300">STORM</button>
-        <button data-weather="dusk" class="weather-btn py-2 rounded-lg mono text-[10px] font-bold bg-slate-900/70 border border-slate-700 text-slate-300">DUSK</button>
-        <button data-weather="night" class="weather-btn py-2 rounded-lg mono text-[10px] font-bold bg-slate-900/70 border border-slate-700 text-slate-300">NIGHT</button>
+        <button data-weather="mist" class="weather-btn interactive-btn py-2.5 rounded-lg mono text-[10px] font-bold bg-emerald-500/30 border border-emerald-300 text-white">MIST</button>
+        <button data-weather="storm" class="weather-btn interactive-btn py-2.5 rounded-lg mono text-[10px] font-bold bg-slate-900/70 border border-slate-700 text-slate-300">STORM</button>
+        <button data-weather="dusk" class="weather-btn interactive-btn py-2.5 rounded-lg mono text-[10px] font-bold bg-slate-900/70 border border-slate-700 text-slate-300">DUSK</button>
+        <button data-weather="night" class="weather-btn interactive-btn py-2.5 rounded-lg mono text-[10px] font-bold bg-slate-900/70 border border-slate-700 text-slate-300">NIGHT</button>
       </div>
     </div>
 
     <div class="mt-auto pt-2 mono text-[10px] text-slate-400 text-center">
-      Holographic Ghost Replay enabled on Finish Run • Best times saved locally.
+      Ghost Replay on Finish • Starting in MIST cycles dynamic weather fronts (Mist → Dusk → Storm).
     </div>
   </aside>
 
   <!-- In-Game Tactical HUD -->
-  <div id="hud" class="fixed inset-0 z-10 hidden pointer-events-none safe-hud">
+  <div id="hud" class="fixed inset-0 z-10 hidden pointer-events-none">
     <!-- Top Bar -->
-    <div class="absolute top-2 sm:top-3 left-2 sm:left-3 right-2 sm:right-3 flex items-start justify-between gap-1.5 sm:gap-2">
+    <div class="hud-top-bar absolute flex items-start justify-between gap-1.5 sm:gap-2">
       <!-- Score & Telemetry -->
-      <div class="hud-panel rounded-xl px-2.5 sm:px-3.5 py-1.5 sm:py-2 min-w-[136px] sm:min-w-[184px]">
+      <div class="hud-panel rounded-xl px-2.5 sm:px-3.5 py-1.5 sm:py-2 min-w-[138px] sm:min-w-[196px]">
         <div class="flex items-baseline justify-between gap-2 sm:gap-3">
           <span class="mono text-[9px] sm:text-[10px] text-teal-300">SCORE</span>
           <div class="flex items-baseline gap-1.5">
@@ -192,10 +213,10 @@
         <div class="w-full h-1 bg-slate-800 rounded-full overflow-hidden my-1 hidden" id="combo-bar-wrap">
           <div id="combo-bar" class="h-full bg-amber-400" style="width:100%"></div>
         </div>
-        <div class="flex items-center justify-between gap-1.5 sm:gap-2.5 mt-0.5 mono text-[9px] sm:text-[10px] text-slate-300">
+        <div class="flex items-center justify-between gap-1.5 sm:gap-2 mt-0.5 mono text-[9px] sm:text-[10px] text-slate-300">
           <span>SPD <b id="hud-speed" class="text-sky-300">0</b></span>
           <span>ALT <b id="hud-alt" class="text-emerald-300">0</b>m</span>
-          <span id="hud-mach" class="hidden sm:inline text-cyan-300">M0.0</span>
+          <span id="hud-hdg" class="text-teal-200">000°</span>
           <span id="hud-dist" class="text-amber-300">0%</span>
         </div>
         <div class="mt-1 sm:mt-1.5 flex items-center gap-1.5 sm:gap-2">
@@ -203,13 +224,14 @@
           <div class="flex-1 h-1.5 bg-slate-800 rounded-full overflow-hidden">
             <div id="hud-hull-bar" class="h-full bg-emerald-400 transition-all" style="width:100%"></div>
           </div>
+          <span id="hud-mach" class="hidden sm:inline mono text-[9px] text-cyan-300">M0.9</span>
           <span id="hud-gforce" class="hidden sm:inline mono text-[9px] text-amber-200">1.0G</span>
           <span id="hud-flight-tag" class="mono text-[8px] sm:text-[9px] px-1 py-0.5 rounded bg-slate-800 text-fuchsia-300">FWD</span>
         </div>
       </div>
 
       <!-- Center Notifications & Radio Comms -->
-      <div class="flex flex-col items-center gap-1 max-w-[38vw] sm:max-w-[46vw] text-center">
+      <div class="flex flex-col items-center gap-1 max-w-[38vw] sm:max-w-[44vw] text-center">
         <div id="missile-warn-banner" class="hidden px-2.5 sm:px-4 py-0.5 sm:py-1 rounded bg-red-600/95 border border-red-300 text-white font-extrabold mono text-[9px] sm:text-[11px] tracking-widest animate-pulse shadow-[0_0_20px_rgba(239,68,68,0.85)]">⚠ MISSILE INBOUND</div>
         <div id="warning-banner" class="hidden px-2 sm:px-3 py-0.5 sm:py-1 rounded bg-red-700/90 text-white font-bold mono text-[9px] sm:text-[11px] tracking-widest animate-pulse">PULL UP — WATER</div>
         <div id="kill-feed" class="hidden px-2.5 sm:px-4 py-0.5 sm:py-1 rounded-full bg-orange-500/95 text-slate-950 font-extrabold mono text-[9px] sm:text-xs tracking-wider shadow-lg">ONYX DOWN +1500</div>
@@ -220,15 +242,24 @@
       <!-- Right Controls: Cam, Pause, Mute & Compact Live Scorecard -->
       <div class="flex flex-col items-end gap-1 sm:gap-1.5">
         <div class="flex items-center gap-1 sm:gap-1.5">
-          <button id="cam-btn" class="hud-panel interactive-btn rounded-lg px-2 sm:px-2.5 py-1.5 sm:py-2 text-sky-200 hover:bg-sky-500/20 transition mono text-[9px] sm:text-[10px] font-bold">CAM: 3RD</button>
-          <button id="pause-btn" class="hud-panel interactive-btn rounded-lg px-2 sm:px-2.5 py-1.5 sm:py-2 text-amber-200 hover:bg-amber-500/20 transition mono text-[9px] sm:text-[10px] font-bold">❚❚</button>
-          <button id="mute-btn" class="hud-panel interactive-btn rounded-lg px-2 sm:px-2.5 py-1.5 sm:py-2 text-teal-200 hover:bg-teal-500/20 transition mono text-[9px] sm:text-[10px] font-bold">SFX ON</button>
+          <button id="cam-btn" class="hud-panel interactive-btn min-h-[36px] rounded-lg px-2 sm:px-2.5 py-1.5 text-sky-200 hover:bg-sky-500/20 transition mono text-[9px] sm:text-[10px] font-bold">CAM: 3RD</button>
+          <button id="pause-btn" class="hud-panel interactive-btn min-h-[36px] rounded-lg px-2.5 py-1.5 text-amber-200 hover:bg-amber-500/20 transition mono text-[9px] sm:text-[10px] font-bold">❚❚</button>
+          <button id="mute-btn" class="hud-panel interactive-btn min-h-[36px] rounded-lg px-2 sm:px-2.5 py-1.5 text-teal-200 hover:bg-teal-500/20 transition mono text-[9px] sm:text-[10px] font-bold">SFX ON</button>
         </div>
         <div id="live-scorecard" class="hud-panel compact-hide-short rounded-xl px-2 sm:px-2.5 py-1 sm:py-1.5 w-[124px] sm:w-[168px] mono text-[8px] sm:text-[9px] leading-tight"></div>
       </div>
     </div>
 
-    <!-- Enemy Target Reticles, Lead Pip & Missile Diamonds (Recycled DOM Pool) -->
+    <!-- Boss Health Bar (Hydro-Dam or Armored Carrier) -->
+    <div id="canyon-boss-hud" class="hidden fixed top-[98px] lg:top-[82px] left-1/2 -translate-x-1/2 z-[18] w-[min(420px,78vw)] rounded-xl border border-amber-300/50 bg-slate-950/88 px-3 py-1.5 text-center shadow-[0_0_28px_rgba(14,165,233,0.18)] backdrop-blur-md pointer-events-none">
+      <div id="canyon-boss-title" class="mono text-[9px] tracking-[0.26em] text-amber-200 mb-1"></div>
+      <div class="h-2 rounded-full bg-slate-800 overflow-hidden">
+        <div id="canyon-boss-health" class="h-full bg-gradient-to-r from-rose-500 via-amber-300 to-emerald-300 transition-[width] duration-150" style="width:100%"></div>
+      </div>
+      <div id="canyon-boss-detail" class="mono text-[9px] text-slate-300 mt-1"></div>
+    </div>
+
+    <!-- Enemy Target Reticles, Lead Pip & Missile Diamonds -->
     <div id="target-reticles" class="fixed inset-0 pointer-events-none"></div>
 
     <!-- Center Crosshair -->
@@ -239,15 +270,13 @@
     </div>
 
     <!-- Bottom Left: Radar & Compact Gauges -->
-    <div class="absolute bottom-2 sm:bottom-3 left-2 sm:left-3 flex items-end gap-1.5 sm:gap-2.5">
-      <!-- Tactical 360° Radar -->
+    <div class="hud-bl-bar absolute flex items-end gap-1.5 sm:gap-2.5">
       <div class="relative w-20 h-20 sm:w-28 sm:h-28 md:w-32 md:h-32 rounded-full hud-panel overflow-hidden shrink-0">
         <canvas id="radar-canvas" width="128" height="128" class="w-full h-full block"></canvas>
         <div id="six-clock-alert" class="hidden absolute bottom-1 left-1/2 -translate-x-1/2 mono text-[7px] sm:text-[8px] font-bold px-1 rounded bg-red-600/90 text-white animate-pulse">6 O'CLK</div>
       </div>
 
-      <!-- Gauges -->
-      <div class="hud-panel rounded-xl px-2 sm:px-3 py-1.5 sm:py-2 min-w-[104px] sm:min-w-[152px]">
+      <div class="hud-panel rounded-xl px-2 sm:px-3 py-1.5 sm:py-2 min-w-[100px] sm:min-w-[152px]">
         <div class="flex items-center justify-between mono text-[8px] sm:text-[10px]">
           <span class="text-sky-300 font-bold">NITRO</span>
           <span id="hud-nitro-pct" class="text-white">0%</span>
@@ -266,35 +295,35 @@
       </div>
     </div>
 
-    <!-- 5v5 Wingman Tactical Command Bar (stacks cleanly above bottom controls on narrow screens) -->
-    <div id="wingman-cmd-bar" class="hidden absolute bottom-[104px] sm:bottom-[128px] lg:bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1 sm:gap-1.5 hud-panel rounded-xl px-1.5 sm:px-2 py-1 sm:py-1.5 pointer-events-auto whitespace-nowrap">
+    <!-- 5v5 Wingman Tactical Command Bar (upper-center on phones, bottom-center on desktop) -->
+    <div id="wingman-cmd-bar" class="hidden absolute left-1/2 -translate-x-1/2 flex items-center gap-1 sm:gap-1.5 hud-panel rounded-xl px-1.5 sm:px-2 py-1 sm:py-1.5 pointer-events-auto whitespace-nowrap">
       <span class="hidden sm:inline mono text-[9px] text-teal-300 tracking-wider px-1">ALPHA</span>
-      <button id="cmd-attack" data-cmd="attack" class="wingman-cmd-btn interactive-btn px-2 sm:px-2.5 py-1.5 rounded-lg mono text-[9px] sm:text-[10px] font-bold bg-sky-500/35 border border-sky-300 text-white transition active:scale-95">
+      <button id="cmd-attack" data-cmd="attack" class="wingman-cmd-btn interactive-btn min-h-[34px] px-2 sm:px-2.5 py-1.5 rounded-lg mono text-[9px] sm:text-[10px] font-bold bg-sky-500/35 border border-sky-300 text-white transition active:scale-95">
         [1] ATTACK
       </button>
-      <button id="cmd-cover" data-cmd="cover" class="wingman-cmd-btn interactive-btn px-2 sm:px-2.5 py-1.5 rounded-lg mono text-[9px] sm:text-[10px] font-bold bg-slate-900/80 border border-slate-600 text-slate-300 hover:border-teal-300 transition active:scale-95">
+      <button id="cmd-cover" data-cmd="cover" class="wingman-cmd-btn interactive-btn min-h-[34px] px-2 sm:px-2.5 py-1.5 rounded-lg mono text-[9px] sm:text-[10px] font-bold bg-slate-900/80 border border-slate-600 text-slate-300 hover:border-teal-300 transition active:scale-95">
         [2] COVER
       </button>
-      <button id="cmd-regroup" data-cmd="regroup" class="wingman-cmd-btn interactive-btn px-2 sm:px-2.5 py-1.5 rounded-lg mono text-[9px] sm:text-[10px] font-bold bg-slate-900/80 border border-slate-600 text-slate-300 hover:border-teal-300 transition active:scale-95">
+      <button id="cmd-regroup" data-cmd="regroup" class="wingman-cmd-btn interactive-btn min-h-[34px] px-2 sm:px-2.5 py-1.5 rounded-lg mono text-[9px] sm:text-[10px] font-bold bg-slate-900/80 border border-slate-600 text-slate-300 hover:border-teal-300 transition active:scale-95">
         [3] REGROUP
       </button>
     </div>
 
-    <!-- Bottom Right: Action Buttons -->
-    <div class="absolute bottom-2 sm:bottom-3 right-2 sm:right-3 flex flex-col items-end gap-1.5">
-      <div class="flex flex-wrap items-center justify-end gap-1 sm:gap-1.5 max-w-[196px] sm:max-w-[340px]">
-        <button id="btn-flare" class="interactive-btn min-h-[34px] px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-xl bg-yellow-600/85 border border-yellow-300 mono text-[9px] sm:text-[10px] font-bold text-slate-950 active:scale-95">FLARE</button>
-        <button id="btn-reverse" class="interactive-btn min-h-[34px] px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-xl bg-fuchsia-900/85 border border-fuchsia-400/70 mono text-[9px] sm:text-[10px] font-bold text-fuchsia-100 active:scale-95">REV</button>
-        <button id="btn-flip" class="interactive-btn min-h-[34px] px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-xl bg-purple-900/85 border border-purple-400/70 mono text-[9px] sm:text-[10px] font-bold text-purple-100 active:scale-95">180°</button>
-        <button id="btn-nitro" class="interactive-btn min-h-[34px] px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-sky-600/90 border border-sky-300 mono text-[9px] sm:text-[10px] font-bold text-white active:scale-95">NITRO</button>
-        <button id="btn-missile" class="interactive-btn min-h-[34px] px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-orange-600/90 border border-orange-300 mono text-[9px] sm:text-[10px] font-bold text-white active:scale-95">MSL</button>
-        <button id="btn-gun" class="interactive-btn min-h-[38px] px-3.5 sm:px-4 py-2 rounded-xl bg-teal-600/95 border border-teal-200 mono text-[10px] font-bold text-white active:scale-95">GUN</button>
+    <!-- Bottom Right: Action Buttons (42px+ comfortable thumb targets on mobile) -->
+    <div class="hud-br-bar absolute flex flex-col items-end gap-1.5">
+      <div class="flex flex-wrap items-center justify-end gap-1 sm:gap-1.5 max-w-[206px] sm:max-w-[380px]">
+        <button id="btn-flare" class="interactive-btn min-h-[40px] px-2.5 py-2 rounded-xl bg-yellow-500/90 border border-yellow-200 mono text-[9px] sm:text-[10px] font-bold text-slate-950 active:scale-95">FLARE</button>
+        <button id="btn-reverse" class="interactive-btn min-h-[40px] px-2.5 py-2 rounded-xl bg-fuchsia-900/90 border border-fuchsia-400/75 mono text-[9px] sm:text-[10px] font-bold text-fuchsia-100 active:scale-95">REV</button>
+        <button id="btn-flip" class="interactive-btn min-h-[40px] px-2.5 py-2 rounded-xl bg-purple-900/90 border border-purple-400/75 mono text-[9px] sm:text-[10px] font-bold text-purple-100 active:scale-95">180°</button>
+        <button id="btn-nitro" class="interactive-btn min-h-[40px] px-3 py-2 rounded-xl bg-sky-600/95 border border-sky-300 mono text-[9px] sm:text-[10px] font-bold text-white active:scale-95">NITRO</button>
+        <button id="btn-missile" class="interactive-btn min-h-[40px] px-3 py-2 rounded-xl bg-orange-600/95 border border-orange-300 mono text-[9px] sm:text-[10px] font-bold text-white active:scale-95">MSL</button>
+        <button id="btn-gun" class="interactive-btn min-h-[44px] px-4 py-2 rounded-xl bg-teal-600/95 border border-teal-200 mono text-[10px] font-bold text-white active:scale-95">GUN</button>
       </div>
     </div>
 
-    <!-- Unified Pointer Virtual Joystick (toggled via JS .hidden for touch & narrow screens) -->
-    <div id="joystick-zone" class="hidden fixed bottom-24 sm:bottom-36 left-3 w-24 h-24 sm:w-28 sm:h-28 rounded-full hud-panel flex items-center justify-center pointer-events-auto" aria-label="Flight control joystick">
-      <div class="w-12 h-12 rounded-full border border-teal-300/20 pointer-events-none flex items-center justify-center">
+    <!-- Unified Pointer Virtual Joystick -->
+    <div id="joystick-zone" class="hidden fixed w-24 h-24 sm:w-28 sm:h-28 rounded-full hud-panel flex items-center justify-center pointer-events-auto" aria-label="Flight control joystick">
+      <div class="w-12 h-12 rounded-full border border-teal-300/25 pointer-events-none flex items-center justify-center">
         <div id="joystick-knob" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-teal-400/75 border-2 border-white/85 shadow-lg pointer-events-none"></div>
       </div>
     </div>
@@ -329,7 +358,7 @@
           <div id="go-kills" class="text-base font-bold text-orange-300 mt-0.5">0</div>
         </div>
         <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
-          <div class="text-slate-400 text-[9px]">DEPOTS</div>
+          <div class="text-slate-400 text-[9px]">HAZARDS</div>
           <div id="go-depots" class="text-base font-bold text-rose-300 mt-0.5">0</div>
         </div>
         <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
@@ -345,7 +374,6 @@
           <div id="go-time" class="text-sm font-bold text-sky-300 mt-1">00:00</div>
         </div>
       </div>
-      <!-- Flight Blackbox Telemetry Sparkline -->
       <div class="mt-3 p-2 rounded-xl bg-slate-900/80 border border-slate-800">
         <div class="flex justify-between mono text-[9px] text-slate-400 mb-1 px-1">
           <span>FLIGHT BLACKBOX TELEMETRY</span>
@@ -360,15 +388,15 @@
     </div>
   </div>
 
-  <!-- WebGL Fallback -->
-  <div id="webgl-error" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-slate-950 p-6 text-center">
+  <!-- WebGL / Startup Error Fallback -->
+  <div id="webgl-error" style="position:fixed;inset:0;z-index:60;align-items:center;justify-content:center;background:#040911;padding:1.5rem;text-align:center;" class="hidden flex">
     <div class="max-w-md rounded-2xl border border-red-400/50 bg-slate-900 p-6">
-      <h2 class="text-xl font-bold text-red-400">WebGL Unavailable</h2>
-      <p class="text-sm text-slate-300 mt-2">Your browser or preview environment could not initialize 3D WebGL graphics. Please enable hardware acceleration or try Chrome/Edge.</p>
+      <h2 class="text-xl font-bold text-red-400">Engine Unavailable</h2>
+      <p id="webgl-error-msg" class="text-sm text-slate-300 mt-2">Could not initialize 3D WebGL graphics. Please enable hardware acceleration or check your internet connection for Three.js.</p>
     </div>
   </div>
 
-  <script src="./canyon-upgrades.js"></script>
-  <script src="./game.js"></script>
+  <script src="canyon-upgrades.js"></script>
+  <script src="game.js"></script>
 </body>
 </html>
