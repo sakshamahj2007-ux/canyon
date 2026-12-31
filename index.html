@@ -398,5 +398,18 @@
 
   <script src="canyon-upgrades.js"></script>
   <script src="game.js"></script>
+  <script>
+    // Boot failsafe: the game currently wires the ENTER button but does not
+    // automatically dismiss the loading overlay on this branch.
+    window.addEventListener('load', function () {
+      window.setTimeout(function () {
+        var loading = document.getElementById('loading-screen');
+        var enter = document.getElementById('skip-loading-btn');
+        if (loading && !loading.classList.contains('hidden') && enter) {
+          enter.click();
+        }
+      }, 1200);
+    });
+  </script>
 </body>
 </html>
